@@ -3,43 +3,6 @@
 What is planned and not built. Each item says what it is, what is still
 open about it, and what it waits on. Items leave this file when they land.
 
-## Research
-
-Research's milestones after Lean (P0–P7, `6c103a9`).
-
-### Waiting on the scientist
-
-- **Lean, live (P8).** Make Lean from the Lab pane's Lean card (about 3 GB
-  to download, about 15 GB kept). Then
-  `PROTON_LEAN_RECORD=1 cargo test -p proton-core --test live_lean -- --ignored --nocapture`
-  records `crates/proton-research/fixtures/lean/*.jsonl` again from a real
-  Lean — the offline tests' expected statements may need adjusting to its
-  real output — and a live mathematics round follows, with the scientist's
-  go-ahead. Unverified until then: whether `lake exe cache get` builds its
-  tool without Xcode, Mathlib's cache host, the real `lean --json` message
-  shape, time and memory per check, and whether 30 turns cover three
-  attempts.
-- **A live round with the literature on.** `tests/live_round.rs` defaults to
-  it; set `PROTON_MCP=target/release/proton-mcp` so Claude Code and Codex
-  read the papers through Proton's server. It spends the scientist's limits.
-- **Semantic Scholar's fixtures.** Its pool for callers without a key
-  answered 429 throughout 2026-10-06, so `tests/fixtures/s2_*.json` were never
-  recorded: `PROTON_LITERATURE_RECORD=1 cargo test -p proton-literature --test live semantic -- --ignored`
-  once it answers.
-
-### Later builds
-
-- **Manuscripts.** The paper drafted inside the investigation, every figure
-  and number traced to the run, code and environment that produced it, with
-  inline annotation to refine it. Open: LaTeX or Typst, and where it compiles.
-- **Remote compute.** The Lab's code run elsewhere. Open: SSH, Slurm, or
-  both, and what provenance and sandboxing mean off the machine.
-- **Lean's statements compared.** Lean's `comparator` (sandboxed on Linux)
-  to check a proved statement against an agreed one, rather than leaving
-  faithfulness to the prover's notes, the judges and the scientist.
-- **The Lab on Linux and Windows.** bubblewrap has never been run for real,
-  and the Lab is Unix-only (no `Scripts\python.exe`).
-
 ## Excel
 
 The spreadsheet mode asked for on 2026-10-27 as Sheets and named Excel on
@@ -123,7 +86,7 @@ A CAD mode, asked for on 2026-11-07, is planned in [`CAD.md`](CAD.md):
 parametric parts on Proton's own boundary-representation kernel,
 assemblies with mates and clearance checks, liquid-cooling routes with their
 loop schematic, drawings (blueprint among the styles), and electronics —
-schematics, footprints, boards and Gerbers. "CAD" on ⌃7. First use: the
+schematics, footprints, boards and Gerbers. "CAD" on ⌃6. First use: the
 person's FormD T1 build with a custom loop.
 
 ### Waiting on the person
@@ -142,7 +105,7 @@ A logic mode after logic-calculator.com and Logic for Fun, asked for on
 calculator (truth tables, properties, normal forms, Karnaugh maps,
 equivalence, arguments), a model finder for puzzles written in first-order
 logic, and proofs by semantic tableaux, natural deduction, sequent calculus
-and resolution; "Logic" on ⌃6, Proton's own language and Logic4Fun's both
+and resolution; "Logic" on ⌃5, Proton's own language and Logic4Fun's both
 read and written; the agent's logic tools.
 Fitch's rule names were settled at L6: `forall x`'s written, the common
 others read.
@@ -168,4 +131,3 @@ After L9, for a complete logic workbench:
 - **Temporal logic.** LTL and CTL model checking.
 - **Syllogisms** with Venn diagrams.
 - **English to logic and back,** by the agent.
-- **To Lean.** A statement handed to Lean in Research.

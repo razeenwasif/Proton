@@ -1304,7 +1304,26 @@ impl Workspace {
                 vec![self.tree_event()]
             }
 
-            Command::Trace => self.trace_buffer(),
+            Command::Trace => self.trace_buffer(None),
+
+            Command::TraceWithStdin { stdin } => self.trace_buffer(Some(stdin)),
+
+            Command::TraceInteractive => self.trace_interactive(),
+
+            Command::TraceSendInput { text } => {
+                self.visualizer.send_input(text);
+                vec![self.trace_event()]
+            }
+
+            Command::TraceEndInput => {
+                self.visualizer.end_input();
+                vec![self.trace_event()]
+            }
+
+            Command::TraceStop => {
+                self.visualizer.stop();
+                vec![self.trace_event()]
+            }
 
             Command::TraceSeek { step } => self.trace_seek(step),
 
@@ -1312,6 +1331,66 @@ impl Workspace {
                 let to = (self.visualizer.step_index() as i64 + by).max(0) as usize;
                 self.trace_seek(to)
             }
+
+            Command::TraceStepOver => {
+                if !self.visualizer.step_over() {
+                    return Vec::new();
+                }
+                let mut events = vec![self.trace_event()];
+                events.extend(self.follow_trace());
+                events
+            }
+
+            Command::TraceStepOut => {
+                if !self.visualizer.step_out() {
+                    return Vec::new();
+                }
+                let mut events = vec![self.trace_event()];
+                events.extend(self.follow_trace());
+                events
+            }
+
+            Command::TraceSelectAddr { addr, name } => {
+                self.visualizer.select_addr(addr, name);
+                vec![self.trace_event()]
+            }
+
+            Command::TraceJumpChange { dir } => {
+                if !self.visualizer.jump_change(dir) {
+                    return Vec::new();
+                }
+                let mut events = vec![self.trace_event()];
+                events.extend(self.follow_trace());
+                events
+            }
+
+            Command::TraceListExamples => {
+                self.visualizer.ensure_metadata();
+                vec![self.trace_event()]
+            }
+
+            Command::TraceLoadExample { id } => self.trace_load_example(&id),
+
+            Command::TraceSave => match self.visualizer.save_trace() {
+                Ok(path) => {
+                    let rel = path
+                        .strip_prefix(self.root())
+                        .unwrap_or(&path)
+                        .display()
+                        .to_string();
+                    vec![notice(format!("saved trace to {rel}"), NoticeLevel::Info)]
+                }
+                Err(why) => vec![notice(why, NoticeLevel::Warn)],
+            },
+
+            Command::TraceLoadJson { json, name } => match self.visualizer.load_json(&json, &name) {
+                Ok(()) => {
+                    let mut events = vec![self.trace_event()];
+                    events.extend(self.follow_trace());
+                    events
+                }
+                Err(why) => vec![notice(why, NoticeLevel::Warn)],
+            },
 
             Command::Ask { text } => {
                 // Signed in since it was last asked, perhaps: asked again.
@@ -5305,7 +5384,7 @@ impl Workspace {
     /* ── the visualizer ───────────────────────────────────────────── */
 
     /// Trace the active buffer.
-    fn trace_buffer(&mut self) -> Vec<Event> {
+    fn trace_buffer(&mut self, stdin: Option<String>) -> Vec<Event> {
         let buffer = self.editor.buffer();
         let Some(path) = buffer.path().map(Path::to_path_buf) else {
             return vec![notice(
@@ -5317,13 +5396,70 @@ impl Workspace {
         // editor shows something else is the kind of wrong that wastes an hour.
         let source = buffer.contents();
 
-        match self.visualizer.trace(&path, &source) {
+        match self
+            .visualizer
+            .trace_with_stdin(&path, &source, stdin.as_deref())
+        {
             Ok(()) => vec![self.trace_event()],
             // Not an error in the code — a missing toolchain or an
             // unsupported language is something the user has to go and fix,
             // and the tracer's own reason is better than anything we'd invent.
-            Err(why) => vec![notice(why, NoticeLevel::Warn)],
+            Err(why) => vec![self.trace_event(), notice(why, NoticeLevel::Warn)],
         }
+    }
+
+    fn trace_interactive(&mut self) -> Vec<Event> {
+        let buffer = self.editor.buffer();
+        let Some(path) = buffer.path().map(Path::to_path_buf) else {
+            return vec![notice(
+                "save the file before starting an interactive trace".into(),
+                NoticeLevel::Warn,
+            )];
+        };
+        let source = buffer.contents();
+        match self.visualizer.start_interactive(&path, &source) {
+            Ok(()) => vec![self.trace_event()],
+            Err(why) => vec![self.trace_event(), notice(why, NoticeLevel::Warn)],
+        }
+    }
+
+    fn trace_load_example(&mut self, id: &str) -> Vec<Event> {
+        let Some(example) = self.visualizer.example_source(id) else {
+            return vec![notice(format!("unknown example: {id}"), NoticeLevel::Warn)];
+        };
+        let dir = std::env::temp_dir().join("proton-cviz-examples");
+        if let Err(err) = std::fs::create_dir_all(&dir) {
+            return vec![notice(
+                format!("could not create example dir: {err}"),
+                NoticeLevel::Warn,
+            )];
+        }
+        let file = dir.join(&example.id);
+        if let Err(err) = std::fs::write(&file, &example.source) {
+            return vec![notice(
+                format!("could not write example {}: {err}", example.id),
+                NoticeLevel::Warn,
+            )];
+        }
+
+        let mut events = self.open_path(&file.display().to_string());
+        self.visualizer.set_stdin(&example.stdin);
+        let stdin_opt = if example.stdin.is_empty() {
+            None
+        } else {
+            Some(example.stdin.as_str())
+        };
+        match self
+            .visualizer
+            .trace_with_stdin(&file, &example.source, stdin_opt)
+        {
+            Ok(()) => events.push(self.trace_event()),
+            Err(why) => {
+                events.push(self.trace_event());
+                events.push(notice(why, NoticeLevel::Warn));
+            }
+        }
+        events
     }
 
     /// Move to a step, and take the editor's cursor with it.
@@ -5913,7 +6049,8 @@ impl Workspace {
         changed.then(|| Event::Repo { branch: self.git.branch(), files: self.repo_asked.borrow().files.clone() })
     }
 
-    fn trace_event(&self) -> Event {
+    fn trace_event(&mut self) -> Event {
+        let examples = self.visualizer.examples();
         Event::Trace {
             state: self.visualizer.state(),
             subject: self.visualizer.subject().to_string(),
@@ -5921,6 +6058,19 @@ impl Workspace {
             step: self.visualizer.step_index(),
             steps: self.visualizer.steps(),
             view: self.visualizer.view(),
+            language: self.visualizer.language().to_string(),
+            interactive: self.visualizer.is_interactive(),
+            stdin: self.visualizer.stdin().to_string(),
+            exit_code: self.visualizer.exit_code(),
+            error_detail: self.visualizer.error_detail(),
+            diagnostics: self.visualizer.diagnostics(),
+            warnings: self.visualizer.warnings(),
+            leaks: self.visualizer.leaks(),
+            double_free: self.visualizer.double_free(),
+            double_free_line: self.visualizer.double_free_line(),
+            tracked: self.visualizer.tracked_view(),
+            examples,
+            languages: self.visualizer.languages(),
         }
     }
 
@@ -6195,7 +6345,7 @@ impl Workspace {
             Outcome::Leader(prefix) if prefix == "ct" => {
                 self.vim.cancel_leader();
                 let mut events = vec![Event::Leader { prefix: None }];
-                events.extend(self.trace_buffer());
+                events.extend(self.trace_buffer(None));
                 (events, false)
             }
             // `␣tt` opens a terminal.

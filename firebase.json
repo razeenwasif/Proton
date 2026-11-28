@@ -1,0 +1,13 @@
+{
+  "hosting": {
+    "public": "docs",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "**/*.md"
+    ],
+    "cleanUrls": true,
+    "trailingSlash": false
+  }
+}

@@ -18,7 +18,10 @@ use crate::picker::{PickerItem, PickerKind};
 use crate::review::ChangeView;
 use crate::split::Direction;
 use crate::tasks::Task;
-use crate::trace::{StepView, TraceState};
+use crate::trace::{
+    StepView, TraceDiagnosticView, TraceExampleView, TraceLanguageView, TraceLeakView, TraceState,
+    TrackedValueView,
+};
 use crate::tree::TreeRow;
 use crate::vim::VimMode;
 use proton_plugin::{PluginView, ThemeView};
@@ -199,6 +202,20 @@ pub enum Command {
     /* ── the visualizer ───────────────────────────────────────────── */
     /// Trace the active buffer — `␣ct`.
     Trace,
+    /// Trace the active buffer with explicit upfront stdin.
+    TraceWithStdin {
+        stdin: String,
+    },
+    /// Start an interactive trace session that pauses when reading stdin.
+    TraceInteractive,
+    /// Supply one line of stdin to a waiting interactive session.
+    TraceSendInput {
+        text: String,
+    },
+    /// Close stdin (EOF / Ctrl-D) on the active interactive session.
+    TraceEndInput,
+    /// Cancel any running batch or interactive trace.
+    TraceStop,
     /// Move to a step. The pane scrubs, so this is absolute rather than a
     /// delta: dragging a slider should not depend on how many events arrived.
     TraceSeek {
@@ -207,6 +224,32 @@ pub enum Command {
     /// Step by a delta, for the arrow keys.
     TraceStep {
         by: i64,
+    },
+    /// Step over nested calls from the current step.
+    TraceStepOver,
+    /// Step out of the current frame.
+    TraceStepOut,
+    /// Select or clear a value address to inspect its change history & sparkline.
+    TraceSelectAddr {
+        addr: Option<String>,
+        name: Option<String>,
+    },
+    /// Jump to the previous (`dir < 0`) or next (`dir > 0`) write to the tracked address.
+    TraceJumpChange {
+        dir: i64,
+    },
+    /// Populate shipped examples and language readiness metadata.
+    TraceListExamples,
+    /// Load a shipped example into the editor and trace it immediately.
+    TraceLoadExample {
+        id: String,
+    },
+    /// Save the active trace JSON to `.proton/traces/`.
+    TraceSave,
+    /// Load a previously saved trace JSON file into the Visualizer.
+    TraceLoadJson {
+        json: String,
+        name: String,
     },
 
     /* ── the agent ────────────────────────────────────────────────── */
@@ -1583,6 +1626,19 @@ pub enum Event {
         step: usize,
         steps: usize,
         view: Option<StepView>,
+        language: String,
+        interactive: bool,
+        stdin: String,
+        exit_code: Option<i32>,
+        error_detail: Option<String>,
+        diagnostics: Vec<TraceDiagnosticView>,
+        warnings: Vec<TraceDiagnosticView>,
+        leaks: Vec<TraceLeakView>,
+        double_free: bool,
+        double_free_line: Option<u32>,
+        tracked: Option<TrackedValueView>,
+        examples: Vec<TraceExampleView>,
+        languages: Vec<TraceLanguageView>,
     },
     /// Full state, in reply to [`Command::Sync`].
     #[serde(rename_all = "camelCase")]

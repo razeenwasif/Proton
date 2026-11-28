@@ -62,7 +62,12 @@ pub use proton_term::on_output as on_terminal_output;
 pub use proton_text::{Buffer, Cursor, Edit, Position, Range};
 pub use session::Session;
 pub use split::{Direction, Splits, View};
-pub use trace::{StepView, TraceState, Visualizer};
+pub use trace::{
+    ArrayBarView, BlockView, CallNodeView, EdgeState, EdgeView, FrameView, LayoutItemView,
+    LayoutView, StepView, StructureEdgeView, StructureNodeView, StructureView, TraceDiagnosticView,
+    TraceExampleView, TraceLanguageView, TraceLeakView, TraceSlot, TraceState, TrackedPoint,
+    TrackedValueView, Visualizer,
+};
 pub use tree::{Tree, TreeRow};
 pub use vim::{Outcome, Vim, VimMode};
 pub use workspace::Workspace;

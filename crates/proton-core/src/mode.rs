@@ -34,9 +34,9 @@ pub enum ModeId {
 
 impl ModeId {
     /// Ordered as the keys bind them, `1`–`6`: Data beside Codex, then
-    /// Excel, Circuit, Logic and CAD. (Chat was the first, until Fairy took
+    /// Excel, Circuit, Logic and CAD. (Chat was the first, until Baryon took
     /// conversations over; Research followed Data, and Notebook Research,
-    /// until both went to Fairy too. Design, Model, Game, Video, Canvas and
+    /// until both went to Baryon too. Design, Model, Game, Video, Canvas and
     /// Diffuse, and LaTeX and the Reader once among them, followed Notebook
     /// until they moved to apps of their own.)
     pub const ALL: [ModeId; 6] = [ModeId::Codex, ModeId::Data, ModeId::Sheet, ModeId::Circuit, ModeId::Logic, ModeId::Cad];

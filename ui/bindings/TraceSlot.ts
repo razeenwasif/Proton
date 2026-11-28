@@ -6,12 +6,6 @@
  * The tree is kept — a struct's fields are its children — because the pane
  * draws nested boxes, but every node carries its own address so the arrows
  * can be measured between the exact slots rather than between containers.
- * `TraceSlot` rather than `TraceSlot`, which is what this is: a slot in a stack
- * frame. `contract::TraceSlot` had the name, and `ts-rs` writes both into one flat
- * directory as `Slot.ts` — so whichever test ran last decided what the front
- * end was told, and for a while it was told that `FrameView.slots` is an
- * array of layout positions. Nothing failed to build; the types were simply
- * wrong about the Visualizer.
  */
 export type TraceSlot = { 
 /**
@@ -19,14 +13,18 @@ export type TraceSlot = {
  */
 id: string, name: string, typeName: string, 
 /**
+ * Variant kind (`prim`, `ptr`, `string`, `struct`, `union`, `array`, `bytes`, `uninit`, `error`, `unknown`).
+ */
+kind: string, 
+/**
  * What to show: `42`, `NULL`, `"hello"`, or empty for a container.
  */
 repr: string, 
 /**
- * The value's own address, which is where an arrow leaves from.
+ * The value's own address, which is where an arrow leaves from and how value tracking keys it.
  */
-addr: string | null, 
+addr: string | null, size: bigint | null, 
 /**
  * Set when this slot is a pointer, so the pane knows to draw an edge.
  */
-pointsTo: string | null, children: Array<TraceSlot>, };
+pointsTo: string | null, strPreview: string | null, summary: string | null, smart: string | null, dynamicType: string | null, isRef: boolean, isFunc: boolean, isArg: boolean, isBase: boolean, changed: boolean, overrunNote: string | null, declLine: number | null, paddingAfter: bigint | null, tailPadding: bigint | null, truncated: boolean, totalCount: bigint | null, children: Array<TraceSlot>, };

@@ -197,7 +197,7 @@ fn mode_ids_round_trip_through_their_slugs_and_indices() {
     assert_eq!(ModeId::from_index(0), None);
     assert_eq!(ModeId::from_index(7), None);
     // Excel is ⌃3, after Data, Circuit ⌃4, Logic ⌃5 and CAD ⌃6, the last. The
-    // modes that left — Chat, Research and Notebook for Fairy, LaTeX and the Reader for
+    // modes that left — Chat, Research and Notebook for Baryon, LaTeX and the Reader for
     // Quark, and Design, Model, Game, Video, Canvas and Diffuse for an app of
     // their own — are no slug's.
     assert_eq!(ModeId::from_index(1), Some(ModeId::Codex));

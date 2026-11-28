@@ -5,8 +5,16 @@ export type BlockView = { id: string, addr: string, size: bigint,
 /**
  * The source line that allocated it.
  */
-line: number | null, typeName: string, slots: Array<TraceSlot>, 
+line: number | null, typeName: string, kind: string | null, offset: bigint, slots: Array<TraceSlot>, 
 /**
  * Freed at this step. Still drawn, because the arrow into it is the bug.
  */
-freed: boolean, };
+freed: boolean, 
+/**
+ * Allocated for the first time on this step.
+ */
+fresh: boolean, 
+/**
+ * At least one scalar inside this block changed on this step.
+ */
+changed: boolean, };

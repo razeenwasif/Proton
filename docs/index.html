@@ -1,0 +1,1697 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Proton — Six Instruments. One Modal Window.</title>
+  <meta name="description" content="A native Rust and Tauri v2 workbench for macOS uniting code editing, Jupyter notebooks on Google Colab GPU/TPU, spreadsheets, digital logic, formal proofs, and parametric CAD under a single Vim engine.">
+  <meta name="theme-color" content="#070709">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='t' x1='0' y1='0' x2='0.35' y2='1'%3E%3Cstop offset='0' stop-color='%237A0F26'/%3E%3Cstop offset='0.55' stop-color='%23520A19'/%3E%3Cstop offset='1' stop-color='%232E050F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='114' fill='url(%23t)'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='15'%3E%3Cellipse cx='256' cy='256' rx='176' ry='62' transform='rotate(-30 256 256)'/%3E%3Cellipse cx='256' cy='256' rx='176' ry='62' transform='rotate(30 256 256)'/%3E%3Cellipse cx='256' cy='256' rx='176' ry='62' transform='rotate(90 256 256)'/%3E%3C/g%3E%3Ccircle cx='256' cy='256' r='44' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+  <style>
+    :root {
+      --bg-deep: #070709;
+      --bg-canvas: #0b0b0e;
+      --bg-surface: #121216;
+      --bg-elevated: #17171d;
+      --bg-well: #09090c;
+      --text-primary: #f7f7fa;
+      --text-body: #e4e4e8;
+      --text-muted: #9898a6;
+      --text-faint: #676775;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --accent: #ec6a88;
+      --accent-copper: #e2a07f;
+      --accent-wine: #7a0f26;
+      --accent-contrast: #fff6f8;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --info: #38bdf8;
+      --syn-kw: #fb4833;
+      --syn-fn: #b8bb25;
+      --syn-str: #b8bb25;
+      --syn-num: #d3869b;
+      --syn-cmt: #a89984;
+      --syn-type: #fabd2e;
+      --syn-op: #8ec07c;
+      --syn-fg: #ebdbb2;
+      --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(960px 540px at 14% -4%, rgba(122, 15, 38, 0.24), transparent 64%),
+        radial-gradient(780px 520px at 88% 8%, rgba(226, 160, 127, 0.10), transparent 62%),
+        linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-canvas) 280px);
+      color: var(--text-body);
+      font: 400 16px/1.6 var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    h1, h2, h3, h4, p { margin: 0; }
+    a { color: inherit; }
+    button { font: inherit; color: inherit; }
+    code, pre, kbd { font-family: var(--font-mono); }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    .container {
+      width: min(1160px, 100% - 32px);
+      margin-inline: auto;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font: 500 12px/1 var(--font-mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-copper);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 22px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-copper));
+    }
+
+    /* ── Header / Nav ───────────────────────────────────────────────── */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 11, 14, 0.84);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-height: 64px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      flex: none;
+    }
+
+    .brand svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+
+    .brand-name {
+      font: 500 20px/1 var(--font-display);
+      letter-spacing: -0.015em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      transition: color 0.18s var(--ease), background-color 0.18s var(--ease);
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: none;
+    }
+
+    /* ── Buttons ────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.18s var(--ease), background-color 0.18s var(--ease), border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .btn:active { transform: translateY(0) scale(0.985); }
+
+    .btn-primary {
+      border-color: rgba(236, 106, 136, 0.55);
+      background: linear-gradient(135deg, #98183a 0%, #680d22 100%);
+      color: var(--accent-contrast);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 8px 24px -10px rgba(236, 106, 136, 0.55);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #ae1c43 0%, #7a1029 100%);
+      border-color: rgba(236, 106, 136, 0.8);
+    }
+
+    .btn-lg { padding: 12px 20px; font-size: 15px; border-radius: 10px; }
+
+    .btn svg { width: 16px; height: 16px; flex: none; }
+
+    /* ── Hero ───────────────────────────────────────────────────────── */
+    .hero {
+      padding: 64px 0 48px;
+    }
+
+    .hero-head {
+      display: grid;
+      gap: 20px;
+      justify-items: start;
+      max-width: 760px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      font: 500 12px/1.2 var(--font-mono);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(2.65rem, 6vw, 4.5rem);
+      line-height: 1.03;
+      letter-spacing: -0.028em;
+      color: var(--text-primary);
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      max-width: 60ch;
+      font-size: clamp(1rem, 1.5vw, 1.15rem);
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      font: 400 12.5px/1.4 var(--font-mono);
+      color: var(--text-faint);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Interactive App Showcase ───────────────────────────────────── */
+    .showcase-wrap {
+      margin-top: 48px;
+    }
+
+    .window-shell {
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-well);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.06) inset,
+        0 30px 70px -28px rgba(0, 0, 0, 0.9),
+        0 10px 24px -12px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 54px;
+      grid-template-rows: auto 28px;
+    }
+
+    .window-body {
+      display: grid;
+      grid-template-columns: 196px minmax(0, 1fr) 264px;
+      min-height: 410px;
+      background: var(--bg-canvas);
+      min-width: 0;
+    }
+
+    .pane-side {
+      background: var(--bg-well);
+      border-right: 1px solid var(--border-subtle);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pane-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font: 500 11px/1 var(--font-mono);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font: 500 11px/1.3 var(--font-mono);
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip.accent {
+      border-color: rgba(236, 106, 136, 0.38);
+      background: rgba(236, 106, 136, 0.11);
+      color: var(--accent);
+    }
+
+    .chip.ok {
+      border-color: rgba(52, 211, 153, 0.34);
+      background: rgba(52, 211, 153, 0.10);
+      color: var(--ok);
+    }
+
+    .chip.copper {
+      border-color: rgba(226, 160, 127, 0.35);
+      background: rgba(226, 160, 127, 0.10);
+      color: var(--accent-copper);
+    }
+
+    .tree-list {
+      display: grid;
+      gap: 2px;
+      font: 400 12.5px/1.5 var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .tree-row {
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tree-row.active {
+      background: #1c1d26;
+      color: var(--text-primary);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .tree-row.indent { padding-left: 18px; }
+    .tree-row.indent2 { padding-left: 28px; }
+
+    .pane-stage {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg-canvas);
+    }
+
+    .stage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.015);
+      font: 400 12px/1 var(--font-mono);
+      color: var(--text-muted);
+      min-width: 0;
+    }
+
+    .stage-bar-path {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stage-content {
+      padding: 14px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-x: auto;
+      min-width: 0;
+    }
+
+    .pane-agent {
+      background: var(--bg-well);
+      border-left: 1px solid var(--border-subtle);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .agent-bubble {
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-body);
+    }
+
+    .agent-reply {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .agent-diff {
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: #0d0d11;
+      padding: 8px 10px;
+      font: 400 11.5px/1.5 var(--font-mono);
+      overflow-x: auto;
+    }
+
+    .diff-add { color: var(--ok); }
+    .diff-del { color: var(--syn-kw); opacity: 0.85; }
+
+    .agent-composer {
+      margin-top: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      background: var(--bg-surface);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Right-edge Chrome Rail (matches actual Proton UI) */
+    .chrome-rail {
+      background: #09090c;
+      border-left: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 6px;
+      gap: 10px;
+      grid-row: 1;
+      grid-column: 2;
+    }
+
+    .lights {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .lights span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .lights .r { background: #ff5f57; }
+    .lights .y { background: #febc2e; }
+    .lights .g { background: #28c840; }
+
+    .rail-modes {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .rail-mode {
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 8px;
+      padding: 7px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font: 500 10px/1.1 var(--font-mono);
+      transition: background-color 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
+    }
+
+    .rail-mode:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .rail-mode[aria-selected="true"] {
+      color: var(--accent);
+      background: rgba(236, 106, 136, 0.12);
+      border-color: rgba(236, 106, 136, 0.35);
+    }
+
+    .rail-mode kbd {
+      font-size: 9px;
+      color: var(--text-faint);
+    }
+    .rail-mode[aria-selected="true"] kbd { color: var(--accent-copper); }
+
+    .statusline {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      background: #08080a;
+      border-top: 1px solid var(--border-subtle);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font: 400 11.5px/1 var(--font-mono);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .sl-pill {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .sl-right { margin-left: auto; display: flex; gap: 14px; }
+
+    /* Mode-specific stage visuals */
+    .code-view {
+      font: 400 12.5px/1.62 var(--font-mono);
+      color: var(--syn-fg);
+      margin: 0;
+    }
+
+    .code-line {
+      display: grid;
+      grid-template-columns: 28px 6px minmax(0, 1fr);
+      gap: 8px;
+      align-items: baseline;
+    }
+
+    .ln { color: var(--text-faint); text-align: right; user-select: none; }
+    .gut { width: 2px; height: 14px; border-radius: 1px; align-self: center; }
+    .gut.add { background: var(--ok); }
+    .gut.mod { background: var(--info); }
+
+    .kw { color: var(--syn-kw); }
+    .fn { color: var(--syn-fn); }
+    .str { color: var(--syn-str); }
+    .num { color: var(--syn-num); }
+    .cmt { color: var(--syn-cmt); }
+    .ty { color: var(--syn-type); }
+    .op { color: var(--syn-op); }
+
+    .term-mini {
+      margin-top: auto;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 10px;
+      font: 400 12px/1.5 var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .nb-cell {
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      background: var(--bg-surface);
+      padding: 10px 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .nb-cell.active { border-color: rgba(236, 106, 136, 0.4); }
+
+    .nb-meta {
+      display: flex;
+      justify-content: space-between;
+      font: 400 11px/1 var(--font-mono);
+      color: var(--text-faint);
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font: 400 12px/1.4 var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-table th, .mini-table td {
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .mini-table th { color: var(--text-muted); font-weight: 500; }
+
+    .sheet-bar {
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font: 400 12px/1 var(--font-mono);
+      color: var(--accent-copper);
+    }
+
+    .stage-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #0d0d11;
+    }
+
+    .showcase-hint {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font: 400 12.5px/1.4 var(--font-mono);
+      color: var(--text-faint);
+    }
+
+    kbd.keycap {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-body);
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+
+    /* ── Sections ───────────────────────────────────────────────────── */
+    section.band {
+      padding: 72px 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .section-head {
+      display: grid;
+      gap: 12px;
+      max-width: 66ch;
+      margin-bottom: 36px;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+      line-height: 1.08;
+      letter-spacing: -0.022em;
+      color: var(--text-primary);
+    }
+
+    .section-head p { color: var(--text-muted); }
+
+    /* Modes Grid */
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      padding: 22px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      transition: border-color 0.2s var(--ease), transform 0.2s var(--ease), background-color 0.2s var(--ease);
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .card-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(236, 106, 136, 0.25);
+      background: rgba(236, 106, 136, 0.08);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+
+    .card-icon svg { width: 17px; height: 17px; }
+
+    .card p {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .tag {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-well);
+      border: 1px solid var(--border-subtle);
+      font: 400 11.5px/1.5 var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    /* Workflows Bento */
+    .bento {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+
+    .bento-wide { grid-column: span 1; }
+    .bento-full {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .cmd-strip {
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-well);
+      padding: 12px 14px;
+      font: 400 12.5px/1.6 var(--font-mono);
+      color: var(--text-body);
+      overflow-x: auto;
+    }
+
+    .cmd-strip .muted { color: var(--text-faint); }
+
+    /* Telemetry Strip */
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .stat {
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      padding: 20px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .stat-val {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 500;
+      line-height: 1.1;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      font: 500 12px/1.3 var(--font-mono);
+      color: var(--accent-copper);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .stat p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* Download Card */
+    .download-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .dl-card {
+      border-radius: 16px;
+      border: 1px solid rgba(236, 106, 136, 0.28);
+      background:
+        radial-gradient(480px 220px at 0% 0%, rgba(122, 15, 38, 0.26), transparent 65%),
+        var(--bg-surface);
+      padding: 28px;
+      display: grid;
+      gap: 16px;
+      align-content: space-between;
+    }
+
+    .dl-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.55rem, 2.5vw, 2.05rem);
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+
+    .dl-meta {
+      font: 400 13px/1.5 var(--font-mono);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dl-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .src-card {
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      padding: 28px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .codebox {
+      position: relative;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-well);
+      padding: 14px 16px;
+      font: 400 12.5px/1.65 var(--font-mono);
+      color: var(--syn-fg);
+      overflow-x: auto;
+    }
+
+    .copy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .copy-btn {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 36px 0 48px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .foot-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .foot-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+    }
+
+    .foot-links a:hover { color: var(--text-primary); }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .window-body { grid-template-columns: minmax(0, 1fr); }
+      .pane-side, .pane-agent { display: none; }
+      .bento, .bento-full, .download-grid { grid-template-columns: minmax(0, 1fr); }
+      .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+      .hero { padding: 44px 0 36px; }
+      .window-shell {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto 28px;
+      }
+      .chrome-rail {
+        grid-row: 1;
+        grid-column: 1;
+        flex-direction: row;
+        border-left: 0;
+        border-bottom: 1px solid var(--border-subtle);
+        overflow-x: auto;
+        padding: 8px 10px;
+      }
+      .lights {
+        flex-direction: row;
+        padding-bottom: 0;
+        padding-right: 8px;
+        border-bottom: 0;
+        border-right: 1px solid var(--border-subtle);
+      }
+      .rail-modes { flex-direction: row; width: auto; }
+      .rail-mode { flex-direction: row; padding: 6px 9px; gap: 6px; }
+      .window-body { grid-row: 2; grid-column: 1; min-height: 320px; }
+      .statusline { grid-row: 3; }
+      .telemetry { grid-template-columns: minmax(0, 1fr); }
+      .dl-card, .src-card { padding: 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav-wrap">
+    <nav class="nav container" aria-label="Primary">
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 512 512" aria-hidden="true">
+          <defs>
+            <linearGradient id="nav-tile" x1="0" y1="0" x2="0.35" y2="1">
+              <stop offset="0" stop-color="#7A0F26"/>
+              <stop offset="0.55" stop-color="#520A19"/>
+              <stop offset="1" stop-color="#2E050F"/>
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="114" fill="url(#nav-tile)"/>
+          <g fill="none" stroke="#FFFFFF" stroke-width="15">
+            <ellipse cx="256" cy="256" rx="176" ry="62" transform="rotate(-30 256 256)"/>
+            <ellipse cx="256" cy="256" rx="176" ry="62" transform="rotate(30 256 256)"/>
+            <ellipse cx="256" cy="256" rx="176" ry="62" transform="rotate(90 256 256)"/>
+          </g>
+          <circle cx="256" cy="256" r="44" fill="#FFFFFF"/>
+        </svg>
+        <span class="brand-name">Proton</span>
+      </a>
+      <div class="nav-links">
+        <a href="#modes">Modes</a>
+        <a href="#workflows">Workflows</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#download">Download</a>
+        <a href="status.html">Status &amp; Plan</a>
+        <a href="https://github.com/razeenwasif/Proton" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-primary" data-release-link href="https://github.com/razeenwasif/Proton/releases" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span data-release-nav-label>Download</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div class="hero-head">
+          <div class="hero-badge" id="release-pill">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="release-pill-text">macOS · Apple Silicon · Native Rust + Tauri v2</span>
+          </div>
+          <h1>Six instruments.<br>One <em>modal</em> window.</h1>
+          <p class="hero-sub">
+            Proton brings a native code editor, GPU/TPU data notebooks, folder-backed spreadsheets, a digital logic simulator, a first-order proof workbench, and an exact B-rep CAD kernel under one shared Vim engine and AI agent.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" id="hero-download-btn" data-release-link href="https://github.com/razeenwasif/Proton/releases" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              <span data-release-cta-label>Download on GitHub Releases</span>
+            </a>
+            <a class="btn btn-lg" href="https://github.com/razeenwasif/Proton" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
+              <span>View Source</span>
+            </a>
+            <a class="btn btn-lg" href="#download">Build &amp; Checksums</a>
+          </div>
+          <div class="hero-meta">
+            <span>Rust headless core</span>
+            <span>·</span>
+            <span>Plain-text git-friendly documents</span>
+            <span>·</span>
+            <span>SSH remote server &amp; Dev Containers</span>
+          </div>
+        </div>
+
+        <div class="showcase-wrap">
+          <div class="window-shell" role="region" aria-label="Interactive Proton workspace preview">
+            <div class="window-body">
+              <aside class="pane-side" aria-label="Workspace sidebar">
+                <div class="pane-title">
+                  <span id="mock-project">PROTON</span>
+                  <span class="chip" id="mock-side-badge">master</span>
+                </div>
+                <div class="tree-list" id="mock-tree"></div>
+              </aside>
+
+              <div class="pane-stage">
+                <div class="stage-bar">
+                  <span class="stage-bar-path" id="mock-path">crates/proton-core/src/mode.rs</span>
+                  <span class="chip accent" id="mock-stage-pill">LSP ready</span>
+                </div>
+                <div class="stage-content" id="mock-stage"></div>
+              </div>
+
+              <aside class="pane-agent" aria-label="Proton Agent dock">
+                <div class="pane-title">
+                  <span>Agent</span>
+                  <span class="chip copper" id="mock-model">Claude · Codex</span>
+                </div>
+                <div class="agent-bubble" id="mock-prompt"></div>
+                <div class="agent-reply" id="mock-reply"></div>
+                <div class="agent-diff" id="mock-diff"></div>
+                <div class="agent-composer">
+                  <span id="mock-mention">@selection</span>
+                  <span>↩ Send</span>
+                </div>
+              </aside>
+            </div>
+
+            <div class="chrome-rail">
+              <div class="lights" aria-hidden="true">
+                <span class="r"></span><span class="y"></span><span class="g"></span>
+              </div>
+              <div class="rail-modes" role="tablist" aria-label="Proton modes">
+                <button class="rail-mode" role="tab" aria-selected="true" data-mode-tab="codex"><kbd>⌃1</kbd><span>Codex</span></button>
+                <button class="rail-mode" role="tab" aria-selected="false" data-mode-tab="data"><kbd>⌃2</kbd><span>Data</span></button>
+                <button class="rail-mode" role="tab" aria-selected="false" data-mode-tab="excel"><kbd>⌃3</kbd><span>Excel</span></button>
+                <button class="rail-mode" role="tab" aria-selected="false" data-mode-tab="circuit"><kbd>⌃4</kbd><span>Circuit</span></button>
+                <button class="rail-mode" role="tab" aria-selected="false" data-mode-tab="logic"><kbd>⌃5</kbd><span>Logic</span></button>
+                <button class="rail-mode" role="tab" aria-selected="false" data-mode-tab="cad"><kbd>⌃6</kbd><span>CAD</span></button>
+              </div>
+            </div>
+
+            <div class="statusline">
+              <span class="sl-pill" id="mock-vim">NORMAL</span>
+              <span id="mock-host">SSH: mini (Kagutsuchi)</span>
+              <span id="mock-status-mid">0 errors · 0 warnings</span>
+              <span class="sl-right" id="mock-status-right">UTF-8 · Ln 42, Col 18</span>
+            </div>
+          </div>
+          <div class="showcase-hint">
+            <span>Click the mode rail or press <kbd class="keycap">1</kbd>–<kbd class="keycap">6</kbd> to switch live instruments.</span>
+            <span>Every mode keeps its own project list on disk.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="modes" aria-labelledby="modes-h">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Six real document modes</span>
+          <h2 id="modes-h">Every mode owns a real engine and plain files.</h2>
+          <p>Nothing is a wrapper around a browser toy. Each instrument runs its own Rust core, saves human-readable files in your folder, and shares Vim motions and agent tools.</p>
+        </div>
+        <div class="modes-grid">
+          <article class="card">
+            <div class="card-top">
+              <div class="card-title">
+                <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg></span>
+                Codex
+              </div>
+              <kbd class="keycap">⌃1</kbd>
+            </div>
+            <p>Rope-backed code editor with viewport-scoped Tree-sitter highlighting, LSP diagnostics &amp; rename, DAP debugging, git gutter, PTY terminal, and a live AST Code Visualizer.</p>
+            <div class="tags"><span class="tag">LSP + DAP</span><span class="tag">Telescope ⌘K</span><span class="tag">WASM plugins</span></div>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <div class="card-title">
+                <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg></span>
+                Data
+              </div>
+              <kbd class="keycap">⌃2</kbd>
+            </div>
+            <p>Modal Jupyter notebooks with inline DataFrame inspection, live cell execution on local venvs, attached Dev Containers, or Google Colab A100/H100/TPU runtimes, plus <code>@dataframe</code> cell diffs.</p>
+            <div class="tags"><span class="tag">.ipynb</span><span class="tag">Colab GPU/TPU</span><span class="tag">ZMQ / WebSocket</span></div>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <div class="card-title">
+                <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></span>
+                Excel
+              </div>
+              <kbd class="keycap">⌃3</kbd>
+            </div>
+            <p>Fast spreadsheet engine with 140+ formulas, native <code>.xlsx</code>/<code>.csv</code> round-tripping, git-diffable <code>.sheet</code> folders, charts, sorting, filters, find-and-replace, and one-click handoff to Data notebooks.</p>
+            <div class="tags"><span class="tag">.xlsx / .sheet</span><span class="tag">140+ functions</span><span class="tag">@sheet agent</span></div>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <div class="card-title">
+                <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z"/></svg></span>
+                Circuit
+              </div>
+              <kbd class="keycap">⌃4</kbd>
+            </div>
+            <p>Digital logic workspace inspired by Digital: draw gates, memories, and subcircuits; quick-run ~1 MHz simulations; run test tables and timing waveforms; derive K-maps &amp; export Verilog/VHDL/SVG.</p>
+            <div class="tags"><span class="tag">.circuit / .dig</span><span class="tag">K-maps + FSM</span><span class="tag">Verilog + VHDL</span></div>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <div class="card-title">
+                <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16M6 9h12M6 15h12"/></svg></span>
+                Logic
+              </div>
+              <kbd class="keycap">⌃5</kbd>
+            </div>
+            <p>Propositional calculator, first-order finite model finder, and formal proof checker across semantic tableaux, Fitch natural deduction, sequent calculus, and resolution.</p>
+            <div class="tags"><span class="tag">.logic / .l4f / .proof</span><span class="tag">Model finder</span><span class="tag">4 proof systems</span></div>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <div class="card-title">
+                <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg></span>
+                CAD
+              </div>
+              <kbd class="keycap">⌃6</kbd>
+            </div>
+            <p>Zero-crate parametric B-rep geometry kernel: constraint sketcher, booleans, fillets, assemblies with mates &amp; tube routing, blueprints, schematics, PCB routing, STEP, 3MF, and Gerbers.</p>
+            <div class="tags"><span class="tag">B-rep kernel</span><span class="tag">STEP / STL / DXF</span><span class="tag">PCB + Gerbers</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="workflows" aria-labelledby="workflows-h">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Built for heavy local + remote work</span>
+          <h2 id="workflows-h">Native macOS glass on the surface. Compute anywhere underneath.</h2>
+          <p>Keep Apple Silicon responsiveness while routing shells, language servers, containers, SSH hosts, and cloud GPUs seamlessly through Proton's headless session bus.</p>
+        </div>
+        <div class="bento">
+          <article class="card bento-wide">
+            <div class="card-top">
+              <span class="chip accent">Remote-SSH</span>
+              <kbd class="keycap">⌘⇧O</kbd>
+            </div>
+            <h3>Zero-sync Remote-SSH workspaces</h3>
+            <p>Connect directly to another Mac or Linux workstation over <code>ssh -T</code>. Proton runs its core remotely via <code>proton-shell --remote-server</code>, browses home and repo folders, forwards container ports over ControlMaster tunnels, and keeps your local window fast.</p>
+            <div class="cmd-strip"><span class="muted">$</span> :ssh mini ~/Github/Applications/Proton<br><span class="muted">→</span> ControlMaster socket active · auto port-forwarding enabled</div>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="chip ok">Colab GPU / TPU</span>
+              <kbd class="keycap">:colab</kbd>
+            </div>
+            <h3>Google Colab credits in Data mode</h3>
+            <p>Attach A100, L4, or TPU v5e/v6e runtimes directly to Data mode notebooks via Desktop OAuth 2.0 PKCE or one-click <code>gcloud</code> ADC token refresh—even when tunneling over Remote-SSH.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="chip copper">Dev Containers</span>
+              <kbd class="keycap">␣ku</kbd>
+            </div>
+            <h3>VS Code–compatible <code>devcontainer.json</code></h3>
+            <p>Auto-detects Graviton, Docker Desktop, Podman, and Nerdctl. Translates host/container paths transparently across terminals, LSP, DAP, formatters, and framed Jupyter ZMQ bridges.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-top">
+              <span class="chip">macOS Full Screen</span>
+              <kbd class="keycap">⌃⌘F</kbd>
+            </div>
+            <h3>Notch-wrapping borderless macOS Space</h3>
+            <p>Fills the entire MacBook Liquid Retina display edge-to-edge around the camera housing, dynamically exposing <code>--notch-h</code> safe-area insets to panes, Telescope, and modals.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="architecture" aria-labelledby="arch-h">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Engineered in Rust + Vanilla JS</span>
+          <h2 id="arch-h">Thin Tauri shell. Strictly tested core.</h2>
+          <p>All editor state, rope text, document formats, Jupyter routing, and B-rep solids live in pure Rust crates cleanly decoupled from the WebKit view layer.</p>
+        </div>
+        <div class="telemetry">
+          <div class="stat">
+            <span class="stat-label">Core Engine</span>
+            <span class="stat-val">18 Crates</span>
+            <p>Modular workspace covering <code>proton-core</code>, <code>proton-text</code>, <code>proton-data</code>, <code>proton-cad</code>, <code>proton-circuit</code>, and <code>proton-logic</code>.</p>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Desktop Shell</span>
+            <span class="stat-val">Tauri v2</span>
+            <p>Ordered event transport, native macOS NSPasteboard + NSWindow handling, zero Electron bloat.</p>
+          </div>
+          <div class="stat">
+            <span class="stat-label">File Formats</span>
+            <span class="stat-val">Plain Text</span>
+            <p><code>.sheet</code>, <code>.circuit</code>, <code>.part</code>, <code>.logic</code>, and <code>.ipynb</code> stay inspectable and clean in Git/Neutrino.</p>
+          </div>
+          <div class="stat">
+            <span class="stat-label">CI &amp; Contracts</span>
+            <span class="stat-val">ts-rs</span>
+            <p>TypeScript wire definitions generated straight from Rust enums (`Command`, `Event`, `ColabStatusView`).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="download" aria-labelledby="download-h">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Get Proton</span>
+          <h2 id="download-h">Download from GitHub Releases or build from source.</h2>
+          <p>Prebuilt macOS application bundles and tagged binaries live on GitHub Releases, or compile locally from <code>master</code> in one Cargo invocation.</p>
+        </div>
+
+        <div class="download-grid">
+          <div class="dl-card">
+            <div>
+              <span class="eyebrow" style="margin-bottom: 10px;">GitHub Releases</span>
+              <h3 class="dl-title" id="release-heading">Proton for macOS</h3>
+              <p class="dl-meta" id="release-meta" style="margin-top: 8px;">
+                Latest macOS releases, release notes, and installers are hosted at <code>github.com/razeenwasif/Proton/releases</code>.
+              </p>
+            </div>
+            <div class="dl-actions">
+              <a class="btn btn-primary btn-lg" id="dl-primary-btn" data-release-link href="https://github.com/razeenwasif/Proton/releases" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                <span data-release-cta-label>Open GitHub Releases</span>
+              </a>
+              <a class="btn btn-lg" href="https://github.com/razeenwasif/Proton/releases/latest" target="_blank" rel="noopener noreferrer">
+                <span>Latest Release Tag</span>
+              </a>
+              <a class="btn btn-lg" href="status.html">
+                <span>Status &amp; Plan</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="src-card">
+            <div class="copy-row">
+              <span class="eyebrow">Build from source</span>
+              <button class="btn copy-btn" type="button" id="copy-build-btn" aria-label="Copy build command">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span id="copy-build-label">Copy</span>
+              </button>
+            </div>
+            <p style="font-size: 14px; color: var(--text-muted);">
+              Requires Rust, CMake (<code>brew install cmake</code> for tree-sitter + wasmtime), and Node 22.
+            </p>
+            <pre class="codebox" id="build-cmd">git clone --recurse-submodules https://github.com/razeenwasif/Proton.git
+cd Proton
+cargo run -p proton-shell</pre>
+            <p style="font-size: 13px; color: var(--text-faint);">
+              To package <code>Proton.app</code>: run <code>npx @tauri-apps/cli build --bundles app</code> inside <code>crates/proton-shell</code>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-inner">
+      <div class="brand">
+        <svg viewBox="0 0 512 512" aria-hidden="true" style="width: 22px; height: 22px;">
+          <rect width="512" height="512" rx="114" fill="#520A19"/>
+          <g fill="none" stroke="#FFFFFF" stroke-width="18">
+            <ellipse cx="256" cy="256" rx="176" ry="62" transform="rotate(-30 256 256)"/>
+            <ellipse cx="256" cy="256" rx="176" ry="62" transform="rotate(30 256 256)"/>
+            <ellipse cx="256" cy="256" rx="176" ry="62" transform="rotate(90 256 256)"/>
+          </g>
+          <circle cx="256" cy="256" r="44" fill="#FFFFFF"/>
+        </svg>
+        <span style="font-weight: 600; color: var(--text-primary);">Proton</span>
+        <span style="color: var(--text-faint); font-size: 12.5px; margin-left: 6px;">· Antigravity Obsidian</span>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/razeenwasif/Proton/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
+        <a href="https://github.com/razeenwasif/Proton" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="status.html">Status &amp; Plan</a>
+        <a href="https://github.com/razeenwasif/Proton/blob/master/README.md" target="_blank" rel="noopener noreferrer">README</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var MODES = {
+        codex: {
+          project: "PROTON",
+          sideBadge: "master",
+          path: "crates/proton-core/src/mode.rs",
+          stagePill: "rust-analyzer ready",
+          vim: "NORMAL",
+          host: "SSH: mini (Kagutsuchi)",
+          mid: "0 errors · 0 warnings",
+          right: "UTF-8 · Ln 42, Col 18",
+          model: "Claude · Argon",
+          prompt: "@selection Add ModeId::from_index guard and verify ⌃1..⌃6 mapping.",
+          reply: "Verified ModeId::ALL aligns 1-indexed keys with workspace dispatch and checked-in TypeScript bindings.",
+          diff: "<div class='diff-del'>- pub const ALL: [ModeId; 7] = ...</div><div class='diff-add'>+ pub const ALL: [ModeId; 6] = [Codex, Data, Sheet, Circuit, Logic, Cad];</div>",
+          mention: "@selection",
+          tree: [
+            { text: "▾ crates/", cls: "" },
+            { text: "▾ proton-core/src/", cls: "indent" },
+            { text: "mode.rs", cls: "indent2 active" },
+            { text: "workspace.rs", cls: "indent2" },
+            { text: "vim.rs", cls: "indent2" },
+            { text: "▾ proton-shell/src/", cls: "indent" },
+            { text: "remote_client.rs", cls: "indent2" },
+            { text: "main.rs", cls: "indent2" }
+          ],
+          stage:
+            "<div class='code-view'>" +
+              "<div class='code-line'><span class='ln'>38</span><span class='gut'></span><span><span class='kw'>impl</span> <span class='ty'>ModeId</span> {</span></div>" +
+              "<div class='code-line'><span class='ln'>39</span><span class='gut add'></span><span>  <span class='kw'>pub const</span> ALL: [<span class='ty'>ModeId</span>; <span class='num'>6</span>] = [</span></div>" +
+              "<div class='code-line'><span class='ln'>40</span><span class='gut add'></span><span>    <span class='ty'>ModeId</span>::Codex, <span class='ty'>ModeId</span>::Data, <span class='ty'>ModeId</span>::Sheet,</span></div>" +
+              "<div class='code-line'><span class='ln'>41</span><span class='gut add'></span><span>    <span class='ty'>ModeId</span>::Circuit, <span class='ty'>ModeId</span>::Logic, <span class='ty'>ModeId</span>::Cad,</span></div>" +
+              "<div class='code-line'><span class='ln'>42</span><span class='gut'></span><span>  ];</span></div>" +
+              "<div class='code-line'><span class='ln'>43</span><span class='gut mod'></span><span>  <span class='kw'>pub fn</span> <span class='fn'>from_index</span>(n: <span class='ty'>usize</span>) -&gt; <span class='ty'>Option</span>&lt;<span class='ty'>Self</span>&gt; {</span></div>" +
+              "<div class='code-line'><span class='ln'>44</span><span class='gut'></span><span>    <span class='ty'>ModeId</span>::ALL.get(n.checked_sub(<span class='num'>1</span>)?).copied()</span></div>" +
+              "<div class='code-line'><span class='ln'>45</span><span class='gut'></span><span>  }</span></div>" +
+              "<div class='code-line'><span class='ln'>46</span><span class='gut'></span><span>}</span></div>" +
+            "</div>" +
+            "<div class='term-mini'>$ cargo test --locked -p proton-shell<br><span style='color:var(--ok)'>test result: ok.</span> 26 passed; 0 failed</div>"
+        },
+        data: {
+          project: "EXPERIMENTS",
+          sideBadge: "TPU v5e-1",
+          path: "notebooks/tpu_scaling_eval.ipynb",
+          stagePill: "Colab · TPU v5e-1 (420.5 CCU)",
+          vim: "NORMAL",
+          host: "Local · Colab Proxy",
+          mid: "Kernel idle · JAX 0.5",
+          right: "Cell 2/4 · 0.42s",
+          model: "Agent · Colab",
+          prompt: "@dataframe Plot throughput per core and add a warmup step before benchmarking.",
+          reply: "Added jax.block_until_ready() warmup in cell 2 and summarized device utilization by batch size.",
+          diff: "<div class='diff-del'>- out = train_step(state, batch)</div><div class='diff-add'>+ out = jax.block_until_ready(train_step(state, batch))</div>",
+          mention: "@dataframe",
+          tree: [
+            { text: "▾ notebooks/", cls: "" },
+            { text: "tpu_scaling_eval.ipynb", cls: "indent active" },
+            { text: "ablation_sweep.ipynb", cls: "indent" },
+            { text: "▾ checkpoints/", cls: "" },
+            { text: "step_24000.msgpack", cls: "indent" },
+            { text: "eval_metrics.parquet", cls: "indent" }
+          ],
+          stage:
+            "<div class='nb-cell'>" +
+              "<div class='nb-meta'><span>In [1] · Python</span><span>0.18s</span></div>" +
+              "<div class='code-view'><span class='kw'>import</span> jax, pandas <span class='kw'>as</span> pd<br>df = run_benchmark(devices=jax.devices())</div>" +
+            "</div>" +
+            "<div class='nb-cell active'>" +
+              "<div class='nb-meta'><span>Out [1] · DataFrame</span><span>4 rows × 3 cols</span></div>" +
+              "<table class='mini-table'><thead><tr><th>accelerator</th><th>tokens/s</th><th>hbm_gb</th></tr></thead>" +
+              "<tbody><tr><td>TPU v5e-1</td><td>48,920</td><td>14.2</td></tr>" +
+              "<tr><td>A100 40GB</td><td>31,400</td><td>28.6</td></tr>" +
+              "<tr><td>L4 24GB</td><td>12,840</td><td>18.1</td></tr></tbody></table>" +
+            "</div>"
+        },
+        excel: {
+          project: "FINANCE",
+          sideBadge: ".sheet",
+          path: "bom_formd_t1.sheet/parts.tsv",
+          stagePill: "140+ formulas",
+          vim: "CELL",
+          host: "Local",
+          mid: "Saved · ⌘S ready",
+          right: "B8 =SUM(B2:B7)",
+          model: "Agent · Sheet",
+          prompt: "@sheet Sort components by landed AUD cost descending and chart totals.",
+          reply: "Sorted parts descending by column C and added a category breakdown chart beside the BOM.",
+          diff: "<div class='diff-add'>+ B8: =SUM(B2:B7) → $1,842.00</div><div class='diff-add'>+ C8: =B8*1.10 → $2,026.20</div>",
+          mention: "@sheet",
+          tree: [
+            { text: "▾ bom_formd_t1.sheet/", cls: "" },
+            { text: "parts.tsv", cls: "indent active" },
+            { text: "radiator_loop.tsv", cls: "indent" },
+            { text: "charts.json", cls: "indent" },
+            { text: "styles.json", cls: "indent" }
+          ],
+          stage:
+            "<div class='sheet-bar'>fx  =SUM(B2:B7) * (1 + $E$1)</div>" +
+            "<table class='mini-table'><thead><tr><th></th><th>A · Part</th><th>B · Unit (USD)</th><th>C · Qty</th><th>D · Total</th></tr></thead>" +
+            "<tbody>" +
+              "<tr><td>1</td><td>FormD T1 v2.1 Titanium</td><td>265.00</td><td>1</td><td>265.00</td></tr>" +
+              "<tr><td>2</td><td>Modultra LOBO Block</td><td>139.00</td><td>1</td><td>139.00</td></tr>" +
+              "<tr><td>3</td><td>EK-Quantum TX240 Rad</td><td>84.50</td><td>1</td><td>84.50</td></tr>" +
+              "<tr><td>4</td><td>Noctua NF-A12x15 Chromax</td><td>24.90</td><td>2</td><td>49.80</td></tr>" +
+              "<tr><td>5</td><td style='color:var(--accent-copper)'>Subtotal</td><td></td><td>5</td><td style='color:var(--ok)'>538.30</td></tr>" +
+            "</tbody></table>"
+        },
+        circuit: {
+          project: "CPU-16",
+          sideBadge: ".circuit",
+          path: "alu_carry_lookahead.circuit",
+          stagePill: "79 / 79 tables pass",
+          vim: "SIM 1.0 MHz",
+          host: "Local",
+          mid: "0 oscillations",
+          right: "Tick 1,024 · Verilog ready",
+          model: "Agent · Circuit",
+          prompt: "@circuit Derive minimal SOP from the carry-out truth table.",
+          reply: "Synthesized Cout = (A·B) + (Cin·(A⊕B)) across 4 gates with zero propagation hazard.",
+          diff: "<div class='diff-add'>+ Test full_adder: 8/8 rows OK</div><div class='diff-add'>+ Exported alu.v (42 lines)</div>",
+          mention: "@circuit",
+          tree: [
+            { text: "▾ cpu_16.circuit/", cls: "" },
+            { text: "alu_carry_lookahead", cls: "indent active" },
+            { text: "register_file.dig", cls: "indent" },
+            { text: "control_fsm.txt", cls: "indent" },
+            { text: "tests/alu_tables.tsv", cls: "indent" }
+          ],
+          stage:
+            "<svg class='stage-svg' viewBox='0 0 560 270' role='img' aria-label='Digital logic half-adder circuit schematic'>" +
+              "<defs><pattern id='grid' width='20' height='20' patternUnits='userSpaceOnUse'><circle cx='1' cy='1' r='0.9' fill='rgba(255,255,255,0.08)'/></pattern></defs>" +
+              "<rect width='560' height='270' fill='url(#grid)'/>" +
+              "<text x='24' y='74' fill='#9898a6' font-family='IBM Plex Mono, monospace' font-size='12'>A = 1</text>" +
+              "<text x='24' y='134' fill='#9898a6' font-family='IBM Plex Mono, monospace' font-size='12'>B = 1</text>" +
+              "<text x='24' y='204' fill='#9898a6' font-family='IBM Plex Mono, monospace' font-size='12'>Cin = 0</text>" +
+              "<path d='M72 70 H168 M72 130 H168' stroke='#34d399' stroke-width='2.2' fill='none'/>" +
+              "<path d='M120 70 V182 H290 M142 130 V206 H290' stroke='#e2a07f' stroke-width='2' fill='none'/>" +
+              "<rect x='168' y='54' width='86' height='92' rx='8' fill='#17171d' stroke='#ec6a88' stroke-width='1.8'/>" +
+              "<text x='211' y='104' text-anchor='middle' fill='#f7f7fa' font-family='IBM Plex Mono, monospace' font-size='13'>XOR</text>" +
+              "<rect x='290' y='162' width='86' height='64' rx='8' fill='#17171d' stroke='#34d399' stroke-width='1.8'/>" +
+              "<text x='333' y='198' text-anchor='middle' fill='#f7f7fa' font-family='IBM Plex Mono, monospace' font-size='13'>AND</text>" +
+              "<path d='M254 100 H460' stroke='#9898a6' stroke-width='2' fill='none'/>" +
+              "<path d='M376 194 H460' stroke='#34d399' stroke-width='2.4' fill='none'/>" +
+              "<circle cx='468' cy='100' r='8' fill='#17171d' stroke='#9898a6' stroke-width='2'/>" +
+              "<circle cx='468' cy='194' r='8' fill='#34d399'/>" +
+              "<text x='486' y='104' fill='#e4e4e8' font-family='IBM Plex Mono, monospace' font-size='12'>Sum = 0</text>" +
+              "<text x='486' y='198' fill='#34d399' font-family='IBM Plex Mono, monospace' font-size='12'>Cout = 1</text>" +
+            "</svg>"
+        },
+        logic: {
+          project: "PROOFS",
+          sideBadge: "Fitch",
+          path: "pelletier_quantifiers.proof",
+          stagePill: "Valid · 0 countermodels",
+          vim: "CHECKED",
+          host: "Local",
+          mid: "8 lines verified",
+          right: "System: Natural Deduction",
+          model: "Agent · Logic",
+          prompt: "@logic Prove drinker paradox and export minimal semantic tableau.",
+          reply: "Closed all tableau branches in 14 ms; Fitch proof verified across 8 assumption/elim steps.",
+          diff: "<div class='diff-add'>✓ Line 7: ∃E from 2, 3–6</div><div class='diff-add'>✓ Line 8: QED ∃x (P(x) → ∀y P(y))</div>",
+          mention: "@logic",
+          tree: [
+            { text: "▾ logic/", cls: "" },
+            { text: "pelletier_quantifiers.proof", cls: "indent active" },
+            { text: "knights_knaves.l4f", cls: "indent" },
+            { text: "karnaugh_laws.logic", cls: "indent" }
+          ],
+          stage:
+            "<div class='nb-cell active'>" +
+              "<div class='nb-meta'><span>Fitch Proof · Pelletier #17</span><span style='color:var(--ok)'>Verified</span></div>" +
+              "<div class='code-view'>" +
+                "1 | ∀x P(x) ∨ ¬∀x P(x)        <span class='cmt'>LEM</span><br>" +
+                "2 |   ∀x P(x)                  <span class='cmt'>Assume</span><br>" +
+                "3 |   P(a) → ∀y P(y)           <span class='cmt'>→Intro</span><br>" +
+                "4 |   ∃x (P(x) → ∀y P(y))      <span class='cmt'>∃Intro 3</span><br>" +
+                "5 |   ¬∀x P(x)                 <span class='cmt'>Assume</span><br>" +
+                "6 |   ∃x ¬P(x)                 <span class='cmt'>QE 5</span><br>" +
+                "7 | ∃x (P(x) → ∀y P(y))        <span class='cmt'>∨Elim 1, 2–4, 5–6</span>" +
+              "</div>" +
+            "</div>"
+        },
+        cad: {
+          project: "T1-LOOP",
+          sideBadge: "0 DOF",
+          path: "t1_custom_loop.assembly",
+          stagePill: "1.0 mm clear · B-rep",
+          vim: "SKETCH 0 DOF",
+          host: "Local",
+          mid: "STEP + Gerber OK",
+          right: "3 tubes · 656.1 mm total",
+          model: "Agent · CAD",
+          prompt: "@cad Check pump-to-radiator bend radii against FormD T1 spine limit.",
+          reply: "All 3 PETG 16mm hard runs clear PSU shroud by >= 2.4 mm; blueprint updated on A2.",
+          diff: "<div class='diff-add'>+ cad_check: 0 interferences (tol 1.0mm)</div><div class='diff-add'>+ Exported t1_blueprint.pdf</div>",
+          mention: "@cad",
+          tree: [
+            { text: "▾ t1-build/", cls: "" },
+            { text: "t1_custom_loop.assembly", cls: "indent active" },
+            { text: "pump_bracket.part", cls: "indent" },
+            { text: "loop_cutlist.drawing", cls: "indent" },
+            { text: "fan_hub.board", cls: "indent" }
+          ],
+          stage:
+            "<svg class='stage-svg' viewBox='0 0 560 270' role='img' aria-label='Isometric B-rep CAD assembly and coolant loop preview'>" +
+              "<defs><pattern id='cadgrid' width='24' height='24' patternUnits='userSpaceOnUse'><path d='M 24 0 L 0 0 0 24' fill='none' stroke='rgba(255,255,255,0.04)' stroke-width='1'/></pattern></defs>" +
+              "<rect width='560' height='270' fill='url(#cadgrid)'/>" +
+              "<g transform='translate(280,140)'>" +
+                "<polygon points='-130,-50 0,-110 130,-50 0,10' fill='rgba(236,106,136,0.10)' stroke='#ec6a88' stroke-width='1.6'/>" +
+                "<polygon points='-130,-50 0,10 0,95 -130,35' fill='rgba(255,255,255,0.03)' stroke='#9898a6' stroke-width='1.4'/>" +
+                "<polygon points='130,-50 0,10 0,95 130,35' fill='rgba(255,255,255,0.02)' stroke='#9898a6' stroke-width='1.4'/>" +
+                "<path d='M -55,-38 L -55,-74 Q -55,-86 -42,-82 L 45,-44 Q 58,-38 58,-22 L 58,8' fill='none' stroke='#e2a07f' stroke-width='4' stroke-linecap='round'/>" +
+                "<circle cx='-55' cy='-38' r='5' fill='#34d399'/>" +
+                "<circle cx='58' cy='8' r='5' fill='#34d399'/>" +
+              "</g>" +
+              "<text x='20' y='30' fill='#e2a07f' font-family='IBM Plex Mono, monospace' font-size='11.5'>TUBE A→B: 253.7 mm · R24 bend</text>" +
+              "<text x='20' y='248' fill='#34d399' font-family='IBM Plex Mono, monospace' font-size='11.5'>CLEARANCE CHECK PASSED · NO INTERFERENCE</text>" +
+            "</svg>"
+        }
+      };
+
+      var ORDER = ["codex", "data", "excel", "circuit", "logic", "cad"];
+
+      function selectMode(id) {
+        var m = MODES[id];
+        if (!m) return;
+        document.getElementById("mock-project").textContent = m.project;
+        document.getElementById("mock-side-badge").textContent = m.sideBadge;
+        document.getElementById("mock-path").textContent = m.path;
+        document.getElementById("mock-stage-pill").textContent = m.stagePill;
+        document.getElementById("mock-vim").textContent = m.vim;
+        document.getElementById("mock-host").textContent = m.host;
+        document.getElementById("mock-status-mid").textContent = m.mid;
+        document.getElementById("mock-status-right").textContent = m.right;
+        document.getElementById("mock-model").textContent = m.model;
+        document.getElementById("mock-prompt").textContent = m.prompt;
+        document.getElementById("mock-reply").textContent = m.reply;
+        document.getElementById("mock-diff").innerHTML = m.diff;
+        document.getElementById("mock-mention").textContent = m.mention;
+
+        document.getElementById("mock-tree").innerHTML = m.tree
+          .map(function (row) {
+            return "<div class='tree-row " + row.cls + "'>" + row.text + "</div>";
+          })
+          .join("");
+        document.getElementById("mock-stage").innerHTML = m.stage;
+
+        document.querySelectorAll("[data-mode-tab]").forEach(function (btn) {
+          btn.setAttribute("aria-selected", String(btn.getAttribute("data-mode-tab") === id));
+        });
+      }
+
+      document.querySelectorAll("[data-mode-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectMode(btn.getAttribute("data-mode-tab"));
+        });
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        var idx = Number(e.key) - 1;
+        if (idx >= 0 && idx < ORDER.length && String(idx + 1) === e.key) {
+          selectMode(ORDER[idx]);
+        }
+      });
+
+      selectMode("codex");
+
+      // Copy build command
+      var copyBtn = document.getElementById("copy-build-btn");
+      var copyLabel = document.getElementById("copy-build-label");
+      var buildCmd = document.getElementById("build-cmd");
+      if (copyBtn && copyLabel && buildCmd) {
+        copyBtn.addEventListener("click", function () {
+          var text = buildCmd.textContent || "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              copyLabel.textContent = "Copied";
+              setTimeout(function () { copyLabel.textContent = "Copy"; }, 1800);
+            }).catch(function () {});
+          }
+        });
+      }
+
+      // Query GitHub Releases API to upgrade links dynamically when a release is published
+      if (typeof fetch === "function") {
+        fetch("https://api.github.com/repos/razeenwasif/Proton/releases/latest", {
+          headers: { Accept: "application/vnd.github+json" }
+        })
+          .then(function (res) {
+            if (!res.ok) return null;
+            return res.json();
+          })
+          .then(function (rel) {
+            if (!rel || !rel.tag_name) return;
+            var releasePage = rel.html_url || "https://github.com/razeenwasif/Proton/releases";
+            var assets = Array.isArray(rel.assets) ? rel.assets : [];
+            var macAsset = assets.find(function (a) {
+              return /\.(dmg|zip|tar\.gz)$/i.test(a.name || "");
+            });
+            var targetHref = (macAsset && macAsset.browser_download_url) ? macAsset.browser_download_url : releasePage;
+
+            document.querySelectorAll("[data-release-link]").forEach(function (a) {
+              a.setAttribute("href", targetHref);
+            });
+            document.querySelectorAll("[data-release-cta-label]").forEach(function (el) {
+              el.textContent = "Download Proton " + rel.tag_name;
+            });
+            var navLabel = document.querySelector("[data-release-nav-label]");
+            if (navLabel) navLabel.textContent = "Download " + rel.tag_name;
+
+            var pill = document.getElementById("release-pill-text");
+            if (pill) pill.textContent = "Latest Release " + rel.tag_name + " · macOS Apple Silicon";
+
+            var meta = document.getElementById("release-meta");
+            if (meta) {
+              var when = rel.published_at ? new Date(rel.published_at).toLocaleDateString(undefined, { dateStyle: "medium" }) : "";
+              var assetNote = macAsset ? (" · " + macAsset.name) : "";
+              meta.textContent = "Latest release " + rel.tag_name + (when ? (" published " + when) : "") + assetNote + ". All release notes and assets are on GitHub Releases.";
+            }
+          })
+          .catch(function () {});
+      }
+    })();
+  </script>
+</body>
+</html>

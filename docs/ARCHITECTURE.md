@@ -1092,7 +1092,7 @@ Codex and Research, and the Lab's 3D scenes are drawn by three.js. A
 saved session that names their slugs still loads: they are passed over, and a
 project only they listed is closed rather than given to Codex.
 
-Chat and then Notebook went to Fairy in November 2026. Chat took the Council
+Chat and then Notebook went to Baryon in November 2026. Chat took the Council
 window with it; Notebook took `proton-study`, `proton-voice`, the core's
 `study` and `engines` modules, `proton-mcp --notebook`, the shell's `study://`
 and `artifact://` schemes, and the practice problems it set in Circuit and

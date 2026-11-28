@@ -168,7 +168,7 @@ Mathlib are Proton's, in `~/.proton/lean` (about 15 GB), made with your say-so
 twice like the Lab's Python.
 Design, Model, Game, Canvas, Diffuse and Video, once modes here, are an app
 of their own now, LaTeX and the Reader are Quark's, and Chat, once the first
-mode here, and Notebook have given way to Fairy. Codex
+mode here, and Notebook have given way to Baryon. Codex
 still edits `.tex` and `.bib` files, with texlab when it is on `PATH`, and
 PDFs still open in the viewer from any mode.
 

@@ -1425,7 +1425,7 @@ await test('A notebook draws an SVG figure as a picture, whose scripts and style
   assert(win.getComputedStyle(ws).display !== 'none', 'the SVG\'s style reached the window');
   await win.dispatch({type: 'setMode', mode: 'codex'}); await settle();
 });
-await test('Research has gone to Fairy: Excel follows Data at ⌃3, in Codex\'s chrome and on an opaque ground', async () => {
+await test('Research has gone to Baryon: Excel follows Data at ⌃3, in Codex\'s chrome and on an opaque ground', async () => {
   const asked = () => (win.invokes ?? []).filter((c) => c.name === 'set_opaque').map((c) => c.args.color);
   const ground = win.getComputedStyle(doc.documentElement).getPropertyValue('--bg').trim().toLowerCase();
   await win.dispatch({type: 'setMode', mode: 'codex'}); await settle();

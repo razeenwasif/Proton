@@ -58,6 +58,7 @@
     "kmap.js",
     "sheet-chart.js",
     "pdf-view.js",
-    "document.js"
+    "document.js",
+    "visualizer.js"
   ]
 }

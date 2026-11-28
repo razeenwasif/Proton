@@ -55,7 +55,12 @@ import type { Summary } from "./Summary";
 import type { Task } from "./Task";
 import type { TermRun } from "./TermRun";
 import type { ThemeView } from "./ThemeView";
+import type { TraceDiagnosticView } from "./TraceDiagnosticView";
+import type { TraceExampleView } from "./TraceExampleView";
+import type { TraceLanguageView } from "./TraceLanguageView";
+import type { TraceLeakView } from "./TraceLeakView";
 import type { TraceState } from "./TraceState";
+import type { TrackedValueView } from "./TrackedValueView";
 import type { TreeRow } from "./TreeRow";
 import type { ViewerKind } from "./ViewerKind";
 import type { VimMode } from "./VimMode";
@@ -295,4 +300,4 @@ subject: string,
 /**
  * Step count, an error, or what it is doing.
  */
-message: string, step: number, steps: number, view: StepView | null, } | { "type": "state", mode: ModeId, vimMode: VimMode, vimLabel: string, } | { "type": "container", state: ContainerView, } | { "type": "colab", status: ColabStatusView, };
+message: string, step: number, steps: number, view: StepView | null, language: string, interactive: boolean, stdin: string, exitCode: number | null, errorDetail: string | null, diagnostics: Array<TraceDiagnosticView>, warnings: Array<TraceDiagnosticView>, leaks: Array<TraceLeakView>, doubleFree: boolean, doubleFreeLine: number | null, tracked: TrackedValueView | null, examples: Array<TraceExampleView>, languages: Array<TraceLanguageView>, } | { "type": "state", mode: ModeId, vimMode: VimMode, vimLabel: string, } | { "type": "container", state: ContainerView, } | { "type": "colab", status: ColabStatusView, };

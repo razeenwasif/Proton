@@ -336,6 +336,7 @@
             <button class="dock-q on" role="tab" aria-selected="true" data-dock-quick="agent">Agent</button>
             <button class="dock-q" role="tab" aria-selected="false" data-dock-quick="tasks">Tasks<span class="dot" data-task-quick-dot hidden></span></button>
             <button class="dock-q" role="tab" aria-selected="false" data-dock-quick="git">Git</button>
+            <button class="dock-q" role="tab" aria-selected="false" data-dock-quick="visualizer">Viz</button>
           </div>
           <button class="hbtn" data-chat-new data-dock-only="agent" title="New thread" aria-label="New thread"><svg class="i"><use href="#i-plus"/></svg></button>
           <button class="hbtn" data-chat-history data-dock-only="agent" title="Past threads" aria-label="Past threads" aria-haspopup="true" aria-expanded="false"><svg class="i"><use href="#i-clock"/></svg></button>
@@ -420,37 +421,98 @@
             <div class="dbg-output" data-debug-output></div>
           </div>
         </div>
-        <div class="dock-panel" data-panel="visualizer" style="display:none;flex-direction:column;flex:1;min-height:0">
-          <div class="canvas-bar">
+        <div class="dock-panel" data-panel="visualizer" tabindex="-1" style="display:none;flex-direction:column;flex:1;min-height:0">
+          <div class="cv-toolbar">
+            <button class="cv-btn primary" data-cv-run title="Trace active buffer (␣ct)">Trace</button>
+            <button class="cv-btn" data-cv-interactive title="Run and type input when the program pauses">Interactive</button>
+            <button class="cv-btn warn" data-cv-stop hidden title="Stop current trace">Stop</button>
+            <select class="cv-select" data-cv-examples aria-label="Code Visualizer examples">
+              <option value="">Examples…</option>
+            </select>
+            <span class="grow"></span>
+            <button class="cv-btn ghost" data-cv-stdin-toggle title="Toggle batch stdin input">stdin</button>
+            <button class="cv-btn ghost" data-cv-save title="Save trace to .proton/traces/" disabled>Save</button>
+            <button class="cv-btn ghost" data-cv-open title="Open a saved trace JSON file">Open</button>
+            <input type="file" accept=".json,application/json" data-cv-open-file hidden>
+            <button class="hbtn" data-cv-expand title="Expand Visualizer to full width" aria-pressed="false" aria-label="Expand Visualizer"><svg class="i"><use href="#i-expand"/></svg></button>
+          </div>
+          <div class="canvas-bar cv-bar">
             <span class="chip accent" data-trace-subject>no trace</span>
-            <span class="chip" data-trace-status>press ␣ct to trace this buffer</span>
-            <div class="seg" style="margin-left:auto">
-              <button class="on">Memory</button><button>Structure</button><button>Calls</button>
+            <span class="chip" data-trace-status>press ␣ct or click Trace</span>
+            <span class="cv-meta dim" data-trace-meta></span>
+            <div class="seg cv-pane-seg" style="margin-left:auto" role="group" aria-label="Visualizer panes">
+              <button class="on" data-cv-view-btn="memory" aria-pressed="true" title="Toggle Memory pane (Shift-click to solo)">Memory</button>
+              <button data-cv-view-btn="structure" aria-pressed="false" title="Toggle Structure pane (Shift-click to solo)">Structure</button>
+              <button data-cv-view-btn="calls" aria-pressed="false" title="Toggle Calls pane (Shift-click to solo)">Calls</button>
+              <button data-cv-view-btn="layout" aria-pressed="false" title="Toggle Layout pane (Shift-click to solo)">Layout</button>
+              <button data-cv-dir title="Switch stacked / side-by-side layout">Stacked</button>
             </div>
           </div>
-          <div class="cv-canvas" id="cv-canvas">
-            <svg id="cv-edges" aria-hidden="true">
-              <defs>
-                <marker id="ah" markerWidth="7" markerHeight="7" refX="6.5" refY="3.5" orient="auto">
-                  <path d="M0 0 L7 3.5 L0 7 z" fill="var(--info)"/></marker>
-                <marker id="ahr" markerWidth="7" markerHeight="7" refX="6.5" refY="3.5" orient="auto">
-                  <path d="M0 0 L7 3.5 L0 7 z" fill="var(--err)"/></marker>
-              </defs>
-            </svg>
-            <div style="display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:46px;position:relative">
-              <div data-trace-stack></div>
-              <div data-trace-heap></div>
-            </div>
+          <div class="cv-stdin-wrap" data-cv-stdin-wrap hidden>
+            <textarea class="cv-stdin" data-cv-stdin spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Program input (stdin) — one line per read. Press Ctrl+Enter to trace."></textarea>
           </div>
+          <div class="cv-console" data-cv-console hidden>
+            <span class="cv-con-state running" data-cv-console-state>starting…</span>
+            <input type="text" class="cv-con-input" data-cv-console-input autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Type input, press Enter" disabled>
+            <button class="cv-btn primary" data-cv-console-send disabled>Send</button>
+            <button class="cv-btn" data-cv-console-eof title="Send EOF (Ctrl-D)">EOF</button>
+            <button class="cv-btn warn" data-cv-console-stop title="Stop session">Stop</button>
+          </div>
+          <div class="cv-narration" data-cv-narration hidden></div>
+          <div class="cv-inspector" data-cv-inspector hidden></div>
+          <div class="cv-viewstack" data-cv-stack>
+            <section class="cv-subpane" data-cv-pane="memory">
+              <div class="cv-canvas" id="cv-canvas">
+                <svg id="cv-edges" aria-hidden="true">
+                  <defs>
+                    <marker id="ah" markerWidth="7" markerHeight="7" refX="6.5" refY="3.5" orient="auto">
+                      <path d="M0 0 L7 3.5 L0 7 z" fill="var(--info)"/></marker>
+                    <marker id="ahr" markerWidth="7" markerHeight="7" refX="6.5" refY="3.5" orient="auto">
+                      <path d="M0 0 L7 3.5 L0 7 z" fill="var(--err)"/></marker>
+                  </defs>
+                </svg>
+                <div class="cv-mem-grid">
+                  <div data-trace-stack></div>
+                  <div data-trace-heap></div>
+                </div>
+              </div>
+            </section>
+            <section class="cv-subpane" data-cv-pane="structure" hidden>
+              <div class="cv-subpane-head"><span>Structure</span></div>
+              <div class="cv-subpane-scroll" data-cv-structure></div>
+            </section>
+            <section class="cv-subpane" data-cv-pane="calls" hidden>
+              <div class="cv-subpane-head"><span>Calls</span></div>
+              <div class="cv-subpane-scroll" data-cv-calls></div>
+            </section>
+            <section class="cv-subpane" data-cv-pane="layout" hidden>
+              <div class="cv-subpane-head"><span>Layout</span></div>
+              <div class="cv-subpane-scroll" data-cv-layout></div>
+            </section>
+          </div>
+          <div class="cv-leaks" data-cv-leaks hidden></div>
+          <div class="cv-diagnostics" data-cv-diagnostics hidden></div>
+          <div class="cv-toolnote" data-cv-toolnote hidden></div>
           <pre class="cv-out" data-trace-stdout aria-label="Program output"></pre>
           <div class="cv-scrub">
-            <span data-trace-nudge="-1000" title="First step"><svg class="i flip"><use href="#i-step"/></svg></span>
-            <span data-trace-nudge="-1" title="Back"><svg class="i flip"><use href="#i-play"/></svg></span>
-            <span data-trace-nudge="1" title="Forward"><svg class="i"><use href="#i-play"/></svg></span>
-            <span data-trace-nudge="1000" title="Last step"><svg class="i"><use href="#i-step"/></svg></span>
-            <input type="range" class="bar" min="0" max="0" value="0" data-trace-scrub
-                   aria-label="Trace step" disabled>
+            <button class="cv-sbtn" data-trace-first title="First step (Home)" aria-label="First step"><svg class="i flip"><use href="#i-step"/></svg></button>
+            <button class="cv-sbtn" data-trace-nudge="-1" title="Back (←)" aria-label="Previous step"><svg class="i flip"><use href="#i-play"/></svg></button>
+            <button class="cv-sbtn" data-cv-play title="Play / Pause (Space)" aria-label="Play / Pause"><svg class="i"><use href="#i-play"/></svg></button>
+            <button class="cv-sbtn" data-trace-nudge="1" title="Forward (→)" aria-label="Next step"><svg class="i"><use href="#i-play"/></svg></button>
+            <button class="cv-sbtn" data-cv-over title="Step over (↓)" aria-label="Step over"><span class="cv-sym">⤵</span></button>
+            <button class="cv-sbtn" data-cv-out title="Step out (↑)" aria-label="Step out"><span class="cv-sym">⤴</span></button>
+            <button class="cv-sbtn" data-trace-last title="Last step (End)" aria-label="Last step"><svg class="i"><use href="#i-step"/></svg></button>
+            <div class="cv-slider-wrap">
+              <input type="range" class="bar" min="0" max="0" value="0" data-trace-scrub aria-label="Trace step" disabled>
+              <div class="cv-ticks" data-cv-ticks aria-hidden="true"></div>
+            </div>
             <span data-trace-step>—</span>
+            <select class="cv-speed" data-cv-speed aria-label="Playback speed" title="Playback speed">
+              <option value="1000">0.5×</option>
+              <option value="500" selected>1×</option>
+              <option value="200">2.5×</option>
+              <option value="60">8×</option>
+            </select>
           </div>
         </div>
 

@@ -10,10 +10,10 @@
 //! Deserialise-only. Proton never writes a trace, it reads one; a struct that
 //! could also emit this would be claiming to be a backend.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 /// One traced program.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Trace {
     pub language: String,
     pub status: Status,
@@ -46,7 +46,7 @@ pub struct Trace {
     pub leaks: Vec<Allocation>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Status {
     Ok,
@@ -81,7 +81,7 @@ impl Status {
     }
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Diagnostic {
     #[serde(default)]
     pub line: Option<u32>,
@@ -94,7 +94,7 @@ pub struct Diagnostic {
 }
 
 /// A heap allocation, as reported in `freed` and `leaks`.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Allocation {
     pub addr: String,
     #[serde(default)]
@@ -106,7 +106,7 @@ pub struct Allocation {
 }
 
 /// One executed source line, captured **before** it runs.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Step {
     pub step: u32,
     #[serde(default)]
@@ -134,7 +134,7 @@ pub struct Step {
     pub stdout_len: usize,
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Event {
     #[default]
@@ -145,7 +145,7 @@ pub enum Event {
     Unknown,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Return {
     #[serde(default)]
     pub func: String,
@@ -153,7 +153,7 @@ pub struct Return {
     pub value: Option<Value>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Frame {
     /// Stable across steps: name plus depth.
     pub id: String,
@@ -169,13 +169,13 @@ pub struct Frame {
     pub locals: Vec<Var>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Var {
     pub name: String,
     pub value: Value,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Block {
     pub addr: String,
     #[serde(default)]
@@ -205,7 +205,7 @@ pub struct Block {
 ///
 /// `addr` and `size` are on every variant that can supply them, and they are
 /// what make the pointer graph work — see [`crate::resolve`].
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Value {
     Prim {
@@ -311,7 +311,7 @@ pub enum Value {
 }
 
 /// Where a value lives, and how much room it takes.
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct At {
     #[serde(default)]
     pub addr: Option<String>,
@@ -319,7 +319,7 @@ pub struct At {
     pub size: Option<u64>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Field {
     #[serde(default)]
     pub name: String,
@@ -388,5 +388,146 @@ pub fn address(text: &str) -> Option<u64> {
 impl At {
     pub fn address(&self) -> Option<u64> {
         self.addr.as_deref().and_then(address)
+    }
+}
+
+/// One shipped example program alongside optional `.stdin`.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct Example {
+    pub id: String,
+    pub title: String,
+    pub language: String,
+    pub source: String,
+    #[serde(default)]
+    pub stdin: String,
+}
+
+fn default_status() -> Status {
+    Status::Ok
+}
+
+/// Metadata returned in the final interactive session payload (`status == "done"`).
+#[derive(Debug, Clone, Deserialize)]
+pub struct SessionResult {
+    #[serde(default = "default_status")]
+    pub status: Status,
+    #[serde(default)]
+    pub stdout: Option<String>,
+    #[serde(default)]
+    pub exit_code: Option<i32>,
+    #[serde(default)]
+    pub error: Option<String>,
+    #[serde(default)]
+    pub diagnostics: Vec<Diagnostic>,
+    #[serde(default)]
+    pub warnings: Vec<Diagnostic>,
+    #[serde(default)]
+    pub double_free: bool,
+    #[serde(default)]
+    pub double_free_line: Option<u32>,
+    #[serde(default)]
+    pub leaks: Vec<Allocation>,
+}
+
+/// Payload from `/api/session/start`, `/poll`, `/input`, `/eof`, `/stop`.
+#[derive(Debug, Clone, Deserialize)]
+pub struct SessionPayload {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub status: String,
+    #[serde(default)]
+    pub steps: Vec<Step>,
+    #[serde(default)]
+    pub stdout: String,
+    #[serde(default)]
+    pub language: String,
+    #[serde(default)]
+    pub error: Option<String>,
+    #[serde(default)]
+    pub hint: Option<String>,
+    #[serde(default)]
+    pub result: Option<SessionResult>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn trace_round_trips_through_json() {
+        let trace = Trace {
+            language: "c".into(),
+            status: Status::Ok,
+            source: "int main(void) { return 0; }\n".into(),
+            stdin: String::new(),
+            stdout: "hi\n".into(),
+            steps: vec![Step {
+                step: 0,
+                event: Event::Step,
+                line: 1,
+                func: "main".into(),
+                stack: vec![Frame {
+                    id: "main@0".into(),
+                    func: "main".into(),
+                    line: 1,
+                    depth: 0,
+                    args: Vec::new(),
+                    locals: vec![Var {
+                        name: "x".into(),
+                        value: Value::Prim {
+                            at: At {
+                                addr: Some("0x100".into()),
+                                size: Some(4),
+                            },
+                            r#type: "int".into(),
+                            repr: "7".into(),
+                        },
+                    }],
+                }],
+                globals: Vec::new(),
+                heap: Vec::new(),
+                freed: Vec::new(),
+                returns: Vec::new(),
+                stdout_len: 3,
+            }],
+            exit_code: Some(0),
+            error: None,
+            diagnostics: Vec::new(),
+            warnings: Vec::new(),
+            double_free: false,
+            double_free_line: None,
+            leaks: Vec::new(),
+        };
+        let encoded = serde_json::to_string(&trace).expect("serialize");
+        let decoded: Trace = serde_json::from_str(&encoded).expect("deserialize");
+        assert_eq!(decoded.language, "c");
+        assert_eq!(decoded.steps.len(), 1);
+        assert_eq!(decoded.stdout, "hi\n");
+    }
+
+    #[test]
+    fn session_payload_deserializes_all_phases() {
+        let running: SessionPayload = serde_json::from_str(
+            r#"{"id":"abc","status":"running","steps":[],"stdout":"ok","language":"c"}"#,
+        )
+        .unwrap();
+        assert_eq!(running.status, "running");
+        assert_eq!(running.id.as_deref(), Some("abc"));
+
+        let needs_input: SessionPayload = serde_json::from_str(
+            r#"{"id":"abc","status":"needs_input","steps":[],"stdout":"name? ","language":"python"}"#,
+        )
+        .unwrap();
+        assert_eq!(needs_input.status, "needs_input");
+
+        let done: SessionPayload = serde_json::from_str(
+            r#"{"id":"abc","status":"done","steps":[],"stdout":"","language":"c","result":{"status":"runtime_error","exit_code":139,"error":"SIGSEGV","leaks":[{"addr":"0x10","size":16,"line":4,"kind":"malloc"}]}}"#,
+        )
+        .unwrap();
+        let res = done.result.expect("result");
+        assert_eq!(res.status, Status::RuntimeError);
+        assert_eq!(res.exit_code, Some(139));
+        assert_eq!(res.leaks.len(), 1);
     }
 }

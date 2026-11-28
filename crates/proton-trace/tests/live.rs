@@ -154,6 +154,69 @@ fn the_tracer_dies_with_the_handle_that_owns_it() {
 }
 
 #[test]
+#[ignore = "spawns the tracer; run with `cargo test -- --include-ignored`"]
+fn python_live_batch_stdin_and_interactive_session_work_end_to_end() {
+    if !available() {
+        println!("skipping: no vendored checkout or no python3");
+        return;
+    }
+    let tracer = Tracer::start(&checkout()).expect("tracer should start");
+    if let Err(why) = tracer.readiness("python") {
+        println!("skipping python live test: {why}");
+        return;
+    }
+
+    // 1. Batch trace with upfront stdin
+    let src = "name = input('Name? ')\nnums = [3, 1, 2]\nprint('hi', name, len(nums))\n";
+    let mut run = tracer.trace_with_stdin("python", src, Some("Ada\n"));
+    let Reply::Finished(trace) = finish(&mut run) else {
+        panic!("expected finished Python batch trace");
+    };
+    assert_eq!(trace.status, Status::Ok);
+    assert!(trace.stdout.contains("hi Ada 3"), "stdout: {:?}", trace.stdout);
+    assert!(trace.steps.len() >= 3);
+
+    // 2. Interactive session pausing on input() and resuming after send_input()
+    let mut live = tracer.start_interactive("python", src);
+    let deadline = Instant::now() + Duration::from_secs(30);
+    let mut saw_needs_input = false;
+    let mut sent_input = false;
+    let mut done_payload = None;
+
+    while Instant::now() < deadline {
+        for reply in live.poll() {
+            match reply {
+                proton_trace::LiveReply::Update(p) => {
+                    if p.status == "needs_input" {
+                        saw_needs_input = true;
+                        if !sent_input {
+                            sent_input = true;
+                            live.send_input("Grace");
+                        }
+                    } else if p.status == "done" {
+                        done_payload = Some(*p);
+                    }
+                }
+                proton_trace::LiveReply::Failed { text } => panic!("interactive failed: {text}"),
+                proton_trace::LiveReply::Stopped => panic!("unexpected stop"),
+            }
+        }
+        if done_payload.is_some() {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(25));
+    }
+
+    assert!(saw_needs_input, "expected Python session to pause for input");
+    let finished = done_payload.expect("expected interactive session to finish");
+    assert!(
+        finished.stdout.contains("hi Grace 3"),
+        "stdout: {:?}",
+        finished.stdout
+    );
+}
+
+#[test]
 fn a_file_maps_to_the_backend_that_traces_it() {
     // Pure, so it runs without the tracer.
     assert_eq!(Tracer::language_for(Path::new("a.c")), Some("c"));

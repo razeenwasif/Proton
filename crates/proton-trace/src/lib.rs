@@ -15,7 +15,7 @@ pub mod format;
 pub mod resolve;
 pub mod server;
 
-pub use client::{Language, Reply, Run, Tracer};
-pub use format::{Status, Step, Trace, Value};
+pub use client::{load_examples, Language, LiveReply, LiveSession, Reply, Run, Tracer};
+pub use format::{Example, SessionPayload, SessionResult, Status, Step, Trace, Value};
 pub use resolve::{edges, Edge, EdgeKind, Graph, Resolved, Target};
 pub use server::Server;
