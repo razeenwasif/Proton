@@ -989,6 +989,18 @@ const remoteUi = createRemote({
   flashMessage,
 });
 
+/* Code Visualizer: Memory, Structure, Calls, Layout, Interactive Console, Inspector. */
+const visualizer = createVisualizer({
+  root: document,
+  dispatch,
+  showDock: setDock,
+  token,
+});
+
+function drawPointerEdges() {
+  visualizer?.redrawEdges();
+}
+
 /**
  * Toggle an overlay. For buttons: clicking Settings twice closes it.
  *
@@ -3991,14 +4003,6 @@ const SCROLLS_THE_PAGE = new Set([
   "Backspace",
   "Tab",
 ]);
-
-/* Code Visualizer: Memory, Structure, Calls, Layout, Interactive Console, Inspector. */
-const visualizer = createVisualizer({
-  root: document,
-  dispatch,
-  showDock: setDock,
-  token,
-});
 
 /* ── the keyboard hint ────────────────────────────────────────────────
    A prototype affordance parked on top of real controls, so it has to be
