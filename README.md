@@ -1,408 +1,272 @@
-<img src="brand/proton-icon.svg" width="88" align="right" alt="">
+<div align="center">
+
+<img src="brand/proton-icon.svg" width="96" height="96" alt="Proton">
 
 # Proton
 
-A code editor that is also a data notebook, a research workbench, a
-spreadsheet, a logic simulator, a logic workbench and a CAD program — one app,
-seven modes, a shared Vim-style
-modal engine underneath all of them, and an agent that can act in any of them.
+**One native modal workbench for every engineering instrument.**
 
-Every mode in the window reads and writes a real document: the editor,
-Telescope and language servers, the agent, the Code Visualizer, the plugin
-host, Data's notebooks, Research's investigations,
-Excel's workbooks, Circuit's projects and Logic's files all ship. The creative modes that were here — Design, Model, Game, Canvas, Diffuse
-and Video — moved to an app of their own in October 2026, and LaTeX and the
-Reader to Quark.
+*Code editing, live execution memory visualization, Jupyter + Colab GPU/TPU notebooks, spreadsheets, digital circuit simulation, formal logic proving, parametric B-Rep CAD, and multi-agent AI — unified under a sub-millisecond Rust core and shared Vim modal engine.*
 
-```bash
-git submodule update --init    # the Code Visualizer, vendored underneath M4
-cargo run -p proton-shell      # the app
-cargo test --workspace         # headless tests; some integrations need external tools
-cargo tauri build              # the installer
-node ui/serve.mjs              # the front end alone → http://localhost:5178
-npm ci && npm run check        # checked UI modules and generated command contract
-npm run test:unit              # transport and text-row regression tests
-npx playwright install chromium
-npm run test:browser           # isolated browser harness and preview smoke test
-```
+[![Rust 1.82+](https://img.shields.io/badge/Rust-1.82%2B-orange?style=flat-square&logo=rust)](Cargo.toml)
+[![Tauri v2](https://img.shields.io/badge/Tauri-v2-24C8DB?style=flat-square&logo=tauri)](crates/proton-shell)
+[![Platform](https://img.shields.io/badge/macOS-14%2B%20Apple%20Silicon-111116?style=flat-square&logo=apple)](docs/ARCHITECTURE.md)
+[![Architecture](https://img.shields.io/badge/Workspace-23%20Crates%20%C2%B7%206%20Modes-ec6a88?style=flat-square)](Cargo.toml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-34d399?style=flat-square)](Cargo.toml)
 
-`cmake` has to be on `PATH` first — tree-sitter builds its wasm runtime against
-wasmtime's C API, and that half of it is CMake, not Cargo. `brew install cmake`
-on macOS; MSYS2's `mingw-w64-*-cmake` on Windows; most Linux package managers
-already call it `cmake`.
+<p>
+  <a href="#why-proton">Why Proton</a> ·
+  <a href="#the-six-modes">The Six Modes</a> ·
+  <a href="#measured-benchmarks">Benchmarks</a> ·
+  <a href="#proton-vs-fragmented-toolchains">Comparison</a> ·
+  <a href="#architecture--workspace">Architecture</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#keybindings">Keybindings</a> ·
+  <a href="#documentation">Documentation</a>
+</p>
 
-Panels can be collapsed from the rail, or in Codex from the title bar; text size, density and file tabs are in Settings. Keys: `⌃1`–`⌃7` switch mode · `␣` leader · `⌘K` Telescope ·
-`␣ff` files · `␣fg` grep · `␣fl` your library · `:` command line · `i` `v` `⎋` vim modes ·
-`␣w` splits · `` ⌃` `` terminal · `⌘,` settings. Bare digits are vim counts, not mode switches — that
-collision is why the mode chord is `⌃`.
+</div>
 
 ---
 
-## What's here
+Every mode in Proton reads and writes a real, version-controllable document inside one deterministic Rust shell (`proton-core`). Instead of juggling separate Electron IDEs, browser notebooks, opaque spreadsheets, external simulators, and standalone CAD suites, Proton gives every discipline the same modal verbs, the same fuzzy finder (`⌘K` Telescope), the same multi-agent dock, and plain-text formats that diff cleanly in Git.
 
-| Path | |
-|---|---|
-| `crates/proton-core/` | The headless core — command/event bus, mode registry, modal input engine, editor |
-| `crates/proton-text/` | Rope buffers, the undo tree, motions and text objects |
-| `crates/proton-index/` | Telescope's index — file walking, fuzzy matching, grep |
-| `crates/proton-syntax/` | Tree-sitter parsing and viewport-scoped highlighting |
-| `crates/proton-lsp/` | The language-server client, and the supervision around it |
-| `crates/proton-agent/` | The model client — Claude and Gemini, streaming, tool use |
-| `crates/proton-library/` | Your own notes and PDFs — passages, BM25, and answers that cite the note and line or the paper and page |
-| `crates/proton-mcp/` | The library, served over MCP to any client you already pay for |
-| `crates/proton-data/` | Notebooks and the Jupyter kernel behind Data mode |
-| `crates/proton-research/` | Research's investigations — the files each is, and the co-scientist round that grows it |
-| `crates/proton-literature/` | Research's literature — arXiv, Semantic Scholar and OpenAlex asked politely, citations checked, open PDFs kept |
-| `crates/proton-lab/` | Research's Lab — the Python its code runs in, and Lean with Mathlib, made with your say-so |
-| `crates/proton-vcs/` | The gutter, and what git considers changed |
-| `crates/proton-dap/` | The debug-adapter client |
-| `crates/proton-term/` | The pseudo-terminal, and the screen it paints |
-| `crates/proton-plugin/` | The Wasmtime host, WIT interfaces and capability grants |
-| `crates/proton-trace/` | The Code Visualizer client |
-| `crates/proton-shell/` | The Tauri v2 desktop shell and the IPC bridge |
-| `brand/` | App icon — SVG master, PNGs 16→1024, `proton.ico`, and the monochrome mark. [Details](brand/README.md) |
-| `ui/` | The front end — the app's real chrome, and the interactive prototype — all eight modes, six live-switchable themes, the AI dock, Telescope, which-key, settings, and the Code Visualizer pane |
-| `design/DESIGN.md` | The design system, the mode-by-mode spec, and which reference each idea came from |
-| `docs/ARCHITECTURE.md` | The build document — crate layout, the core/UI seam, the mode contract, milestones |
-| `docs/STACK.md` | Language, renderer, parser, plugin runtime — what is settled and what is still a real decision |
-| `docs/CODE-VISUALIZER.md` | Integration plan for [Code-Visualizer](https://github.com/razeenwasif/Code-Visualizer) |
-| `assets/` | The reference designs the whole thing was drawn from |
+## Why Proton
 
-## The seven modes
+- **Zero-Electron Native Core** — Pure Rust backend (`proton-core`) paired with a lightweight Tauri v2 / native WebKit shell, GPU-accelerated terminal rendering, macOS vibrancy glass, notch-aware full-screen safe-area handling, First-Launch Initial Setup wizard, and 7 live-switchable palettes led by **Antigravity Obsidian** (`antigravity-obsidian`, `aura-dark`, `tokyo-night`, `one-dark`, `catppuccin`, `nord`, `gruvbox-dark`).
+- **Modal Editing as an Application Service** — One shared Vim engine resolves abstract verbs (`Delete·Line`, `y`, `d`, `p`, `␣` leader, `:` Ex commands) across all six modes: `dd` deletes a code line in Codex, a cell in Data, or a row in Excel.
+- **Git-Diffable Everything** — Workbooks (`Name.sheet/`), digital circuits (`Name.circuit/`), theories & proofs (`.logic`, `.l4f`, `.proof`), parametric parts/assemblies/drawings/PCBs (`.part`, `.assembly`, `.drawing`, `.schematic`, `.board`), notebooks (`.ipynb`), and agent threads (`.proton/chats/`) are plain text so both humans and AI agents can inspect, diff, and patch them directly.
+- **Multi-Agent AI on Your Existing Subscriptions** — Connect **Claude Code**, **Codex** (`gpt-6-astra` via app-server protocol), **Gemini**, and **Antigravity** (`agy`) using your own sign-ins—no copy-pasted API keys. Includes inline per-hunk diff review, one-click Undo on agent file writes, explicit Run/Skip command approval, and KaTeX equation rendering.
+- **Remote-SSH & Dev Containers Without Compromise** — Attach to remote machines over multiplexed `ssh -T` NDJSON stdio (`proton-shell --remote-server`) while keeping the UI at full local frame rate, or develop inside `devcontainer.json` containers across **Docker**, **Graviton**, **Podman**, and **nerdctl** with automatic host↔container path mapping for LSP, DAP, Jupyter kernels, terminals, and agent tools.
+- **Native Code Visualizer** — Built-in execution scrubber alongside Codex displaying live heap graphs, stack frames, and pointer edges step-by-step via [Code-Visualizer](docs/CODE-VISUALIZER.md).
+- **Sandboxed Local Knowledge Library + MCP Server** — Index local Markdown vaults and PDFs with local BM25 passage ranking and clickable line/page citations (`[[file.md § Section L124-143]]`, `[[book.pdf § Ch. 6 p. 701]]`). Strictly scoped to folders declared in `.proton/settings.json` (no symlink escape), and also exported standalone via `proton-mcp` for external CLI clients.
 
-Every mode keeps projects of its own: the folder open in Codex is not
-carried into Data, Research or any other, and going back to a mode brings
-back the one it had. The first time a mode is entered with nothing open in
-it, it is given a folder of its own, `~/Proton/<Mode>`; opening a folder
-there makes it that mode's. A folder open
-in several modes is one project, listed by each.
+---
 
-See the [current capability matrix](docs/ARCHITECTURE.md) for implemented documents and runtime limitations.
+## The Six Modes
 
-**Codex** · the editor — buffers, LSP, splits, the agent dock, and the mobile
-target's device / layout-inspector / Logcat panel. C and C++ are left as
-written on save unless **Format C and C++ too** is on in Settings; then, and
-with `␣lf` whenever asked, they are formatted by clangd, or by `clang-format`
-— Xcode's, Homebrew's or LLVM's — where there is no clangd, with the
-project's `.clang-format`. ⌘V pastes the clipboard as vim's `"+` would: as
-copied in insert mode, before the cursor in normal mode, over the selection
-in visual mode. Brackets and quotes close as
-they are typed; Enter, `o` and `O` indent as the code calls for, and Tab is
-as wide as the file's own indent — from its `.editorconfig`, else from its
-lines. Saves are whole or not at all, and quitting with unsaved changes asks
-first.
-**Data** · Jupyter notebooks, drawn as Codex is: cells run in a kernel,
-dataframes come back as tables beside them, and an Agent tab shares the side
-with the table — it reads the notebook, runs its cells in your kernel, and
-proposes changes you accept or reject on the cells themselves. A notebook's
-unsaved changes are kept: saved when you open another, close the project or
-quit. Code cells are coloured as you type them, and prose cells are drawn as
-the agent's answers are, TeX included. SQL cells, charts and lineage back
-into the code are not built yet.
+Each mode isolates its own project workspace context (defaulting to `~/Proton/<Mode>` on first visit, while projects opened in multiple modes stay synchronized):
 
-Cells run in a Jupyter kernel, in the first of these that has one:
-`PROTON_PYTHON`; the project's `.venv`, `venv` or `.env`; the Jupyter kernel
-the notebook names (`metadata.kernelspec`), as `jupyter kernelspec list`
-shows it; then the first Python on your login shell's PATH that has
-`ipykernel`. A kernel that stops because its Python has no ipykernel says
-how to add it. A cell's `!pip` is the kernel's own, so it installs where
-`import` looks (`%pip` works too). For a project of its own:
+| Chord | Mode | Core Crates | File Formats | Highlights |
+| :---: | :--- | :--- | :--- | :--- |
+| `⌃1` | **Codex** | `proton-text`, `proton-syntax`, `proton-lsp`, `proton-dap`, `proton-vcs`, `proton-term`, `proton-trace` | Any source / `.tex` / `.bib` / PDF | Rope-backed buffers, viewport-scoped tree-sitter, out-of-process LSP & DAP, `clangd`/`clang-format`, splits, GPU terminal, Native Code Visualizer, Dev Containers, Remote-SSH, multi-agent dock, mobile Logcat/layout inspector |
+| `⌃2` | **Data** | `proton-data` | `.ipynb` | Jupyter notebooks rendered in Codex chrome; auto-resolves `PROTON_PYTHON`, `.venv`, kernelspecs, container kernels, or Google Colab GPU/TPU runtimes; side-by-side dataframe tables, KaTeX markdown, cell-level Agent proposals |
+| `⌃3` | **Excel** | `proton-sheet` | `Name.sheet/`, `.xlsx`, `.csv`, `.tsv` | Git-diffable workbook folders (`workbook.json` + `.cells`), 140+ Excel functions, incremental dependency-DAG recalc, `#CYCLE!` detection, virtualized grid, Vim + spreadsheet shortcuts, charts, Data↔Sheet dataframe bridge, `@sheet` tools |
+| `⌃4` | **Circuit** | `proton-circuit` | `Name.circuit/`, `.dig` | Compatible with hneemann's [Digital](https://github.com/hneemann/Digital); gate-delay & high-speed CPU clock simulation, live wire coloring, test tables & waveform graphs, Quine–McCluskey minimization, K-maps, Verilog/VHDL/SVG export, `@circuit` tools |
+| `⌃5` | **Logic** | `proton-logic` | `.logic`, `.l4f`, `.proof` | Instant truth tables, tautology/equivalence/validity checks, countermodels & semantic tableaux, K-maps, finite model finder (8-queens in `16 ms`), Fitch natural deduction / sequent calculus / resolution checker & prover, Circuit export, `@logic` tools |
+| `⌃6` | **CAD** | `proton-cad`, `proton-board` | `.part`, `.assembly`, `.drawing`, `.schematic`, `.board` | Textual parametric B-Rep kernel (constrained sketches, extrude/revolve/sweep/loft/shell/sheet-metal, exact STL/3MF/STEP), assembly mates/BOM/exploded views, PC/watercooling library & tube routing, engineering drawings (PDF/SVG/DXF), KiCad-compatible PCB schematic/board layout with IPC-7351B footprints, DRC & Gerber export, `@cad` tools |
+
+> **Workspace Evolution:** Former creative modes (Design, Model, Game, Canvas, Diffuse, Video) moved to a dedicated application, LaTeX/Reader moved to **Quark**, and standalone Chat/Notebook moved to **Baryon**. Codex continues to edit `.tex`/`.bib` with `texlab`, and Proton's built-in PDF viewer opens PDFs from any mode.
+
+---
+
+## Measured Benchmarks
+
+All figures below come directly from release-build measurements and browser harnesses in the repository ([`docs/PERF-AUDIT-2026-10-13.md`](docs/PERF-AUDIT-2026-10-13.md), [`design/DESIGN.md`](design/DESIGN.md), and [`crates/proton-logic/`](crates/proton-logic/)):
+
+### Core, Engine & Incremental Workloads
+
+| Benchmark | Measured Result | Baseline / Previous | Improvement | Source |
+| :--- | :---: | :---: | :---: | :--- |
+| Idle core heartbeat (`Session::poll`) | **0.4–0.6 µs** | — | Sub-microsecond idle | [`PERF-AUDIT`](docs/PERF-AUDIT-2026-10-13.md) |
+| Cached login-shell `PATH` restore on launch | **0.1 ms** | 130–150 ms (`zsh -l`) | **~1,400× faster** | [`PERF-AUDIT`](docs/PERF-AUDIT-2026-10-13.md) |
+| Restore 6 saved workspaces (release) | **< 3 ms** warm / **11 ms** cold | — | No lazy-stub overhead needed | [`PERF-AUDIT`](docs/PERF-AUDIT-2026-10-13.md) |
+| WebKit mode initialization + JS parse | **~9 ms** total (~4 ms init + ~5 ms parse) | — | All modes ready at boot | [`PERF-AUDIT`](docs/PERF-AUDIT-2026-10-13.md) |
+| Finite model finder: all 92 solutions of 8-queens | **16 ms** | — | Native `proton-logic` solver | [`crates/proton-logic`](crates/proton-logic/) |
+| Incremental library re-walk (40 notes, 1 edited, local embeddings) | **32 ms** | 2.2 s full re-walk | **~68× faster** | [`PERF-AUDIT`](docs/PERF-AUDIT-2026-10-13.md) |
+| Large 38 MB / 1,230-page textbook view bytes | **22 ms** | 190 ms | **8.6× faster** | [`PERF-AUDIT`](docs/PERF-AUDIT-2026-10-13.md) |
+| Large 38 MB / 1,230-page document undo | **20 µs** | 73 ms | **3,650× faster** | [`PERF-AUDIT`](docs/PERF-AUDIT-2026-10-13.md) |
+
+### GPU Terminal Renderer (`tests/ui/terminal-bench.html`)
+
+Measured on a **52 × 100** terminal grid scrolling colored build logs one line per frame (two instanced GPU draws — cell colors then rasterized glyph atlas — while keeping an invisible DOM layer synced after 150 ms idle for native text selection, clipboard copy, and screen-reader accessibility):
+
+| Process Budget per Frame | Proton GPU Renderer | DOM Text Renderer | Speedup | Source |
+| :--- | :---: | :---: | :---: | :--- |
+| Web process | **1.8 ms** | 4.7 ms | **2.6× faster** | [`DESIGN.md`](design/DESIGN.md) |
+| WebKit GPU process | **0.6 ms** | 3.5 ms | **5.8× faster** | [`DESIGN.md`](design/DESIGN.md) |
+| **Combined frame time** | **2.4 ms** | **8.2 ms** | **3.4× faster** | [`terminal-bench.html`](tests/ui/terminal-bench.html) |
+
+Reproducible interactive UI benchmarks are included under `tests/ui/`:
+- [`tests/ui/terminal-bench.html`](tests/ui/terminal-bench.html) — streaming colored build-log frame latency
+- [`tests/ui/circuit-bench.html`](tests/ui/circuit-bench.html) — **2,502 parts / 5,004 wires** panned across 7 zoom levels against a **16.7 ms (60 fps)** budget
+
+---
+
+## Proton vs. Fragmented Toolchains
+
+| Capability | Proton | Electron IDEs (VS Code / Cursor) | Terminal Editors (Neovim) | Separate Specialist Apps *(Jupyter + Excel + Digital + FreeCAD/KiCad)* |
+| :--- | :--- | :--- | :--- | :--- |
+| **Runtime & Shell** | Native **Rust core + Tauri v2 WebKit**; GPU terminal & vibrancy | Bundled Chromium + Node.js per window | Terminal UI (no native WebGL/CAD/plots) | 5–6 independent runtimes & window systems |
+| **Modal Editing** | **Application-wide Vim verb service** across all 6 modes | Per-editor extension (breaks in notebooks/grids/tools) | Editor & terminal only | Unavailable or inconsistent |
+| **Engineering Instruments** | Code, Jupyter/Colab, Excel, Circuits, Logic, Parametric CAD & PCB in one window | Code + basic notebook extensions | Code only | Context-switch across separate apps |
+| **Git-Diffable Storage** | **Plain-text formats everywhere** (`.sheet/`, `.circuit/`, `.part`, `.logic`, `.ipynb`) | Binary/opaque extension state for grids & CAD | Text files only | Binary `.xlsx`, `.FCStd`, `.dig` XML, separate exports |
+| **Remote & Containers** | **Native UI + remote Rust core over `ssh -T` NDJSON**; Graviton/Docker/Podman/nerdctl path mapping | Remote extension host inside container/SSH | SSH terminal session (no rich plots/3D/CAD) | Manual tunneling or X11/VNC forwarding |
+| **AI Agent Integration** | **Claude, Codex, Gemini & Antigravity** with per-hunk diff, 1-click Undo, sandboxed BM25 MCP library & cross-mode `@sheet`/`@circuit`/`@logic`/`@cad` | Extension-scoped chat/composer | Third-party plugins | Siloed web chats without shared workspace context |
+| **Code Execution Viz** | **Native Code Visualizer** (heap graph, stack frames, pointer scrubber) | External debuggers / separate tools | External debuggers | Separate tools |
+
+---
+
+## Architecture & Workspace
+
+```text
+┌─────────────────────────────────────────────────────────────────────────┐
+│  ui/  (Tauri v2 WebKit Shell · 7 Obsidian Palettes · GPU Terminal)      │
+│  Codex · Data · Excel · Circuit · Logic · CAD · Visualizer · Agent Dock │
+└───────────────────────────────┬─────────────────────────────────────────┘
+                                │ Deterministic JSON Commands / Events
+                                │ (In-process IPC  or  SSH NDJSON stdio)
+┌───────────────────────────────▼─────────────────────────────────────────┐
+│  crates/proton-core  (Zero UI dependencies · Mode Registry · Vim Bus)   │
+├───────────────┬───────────────────────────────┬─────────────────────────┤
+│ Core Services │ Language, Trace & AI          │ Domain Engines          │
+│ • proton-text │ • proton-syntax (Tree-sitter) │ • proton-data (Jupyter) │
+│ • proton-index│ • proton-lsp / proton-dap     │ • proton-sheet (Excel)  │
+│ • proton-vcs  │ • proton-agent / claude       │ • proton-circuit        │
+│ • proton-term │ • proton-council              │ • proton-logic          │
+│ • proton-lib  │ • proton-mcp (MCP server)     │ • proton-cad            │
+│ • proton-plugin (Wasmtime) · proton-container │ • proton-board (PCB)    │
+│               │ • proton-trace (Visualizer)   │                         │
+└───────────────┴───────────────────────────────┴─────────────────────────┘
+```
+
+### Workspace Layout (23 Crates + UI & Docs)
+
+| Path | Role |
+| :--- | :--- |
+| [`crates/proton-core/`](crates/proton-core/) | Headless workspace core — command/event bus, mode registry, modal engine, editor state |
+| [`crates/proton-shell/`](crates/proton-shell/) | Tauri v2 macOS desktop shell, native vibrancy backdrop, IPC bridge & `--remote-server` |
+| [`crates/proton-text/`](crates/proton-text/) | Rope-backed buffers (`ropey`), undo tree, Vim motions & text objects |
+| [`crates/proton-syntax/`](crates/proton-syntax/) | Tree-sitter incremental parsing & viewport-scoped syntax highlighting |
+| [`crates/proton-index/`](crates/proton-index/) | Telescope fuzzy matcher, file walker & background ripgrep search |
+| [`crates/proton-lsp/`](crates/proton-lsp/) | Non-blocking Language Server Protocol client & process supervision |
+| [`crates/proton-dap/`](crates/proton-dap/) | Out-of-process Debug Adapter Protocol client |
+| [`crates/proton-vcs/`](crates/proton-vcs/) | Git status & buffer gutter diffs via `gix` / `gix-imara-diff` |
+| [`crates/proton-term/`](crates/proton-term/) | PTY process management & diffed screen state for the GPU terminal |
+| [`crates/proton-trace/`](crates/proton-trace/) | Native [Code-Visualizer](docs/CODE-VISUALIZER.md) trace consumer |
+| [`crates/proton-container/`](crates/proton-container/) | `devcontainer.json` discovery, lifecycle hooks & Graviton/Docker/Podman/nerdctl path mapping |
+| [`crates/proton-agent/`](crates/proton-agent/) | Streaming model runtime, SSE framing & workspace tool execution |
+| [`crates/proton-claude/`](crates/proton-claude/) | Host adapters for Claude Code, Codex, Gemini & Antigravity CLIs |
+| [`crates/proton-council/`](crates/proton-council/) | Blind tournament & multi-model family review orchestration |
+| [`crates/proton-library/`](crates/proton-library/) | Local Markdown/PDF passage chunker, BM25 ranker & citation resolver |
+| [`crates/proton-mcp/`](crates/proton-mcp/) | Standalone MCP binary serving `proton-library` to external AI clients |
+| [`crates/proton-plugin/`](crates/proton-plugin/) | Wasmtime component-model plugin sandbox with epoch preemption & capability grants |
+| [`crates/proton-data/`](crates/proton-data/) | `.ipynb` document engine & ZMQ Jupyter kernel bridge (local, container & Colab) |
+| [`crates/proton-sheet/`](crates/proton-sheet/) | Spreadsheet engine — 140+ functions, incremental recalc, `.sheet/` & `.xlsx` |
+| [`crates/proton-circuit/`](crates/proton-circuit/) | Digital logic simulator, Digital `.dig` loader, Quine–McCluskey & HDL export |
+| [`crates/proton-logic/`](crates/proton-logic/) | Propositional/FO solver, semantic tableaux, finite model finder & proof checker |
+| [`crates/proton-cad/`](crates/proton-cad/) | Parametric B-Rep geometry kernel, sketch solver, assemblies, drawings & STEP/STL/3MF |
+| [`crates/proton-board/`](crates/proton-board/) | Schematic capture, KiCad footprint interop, IPC-7351B rules, DRC & Gerber export |
+| [`ui/`](ui/) | Frontend application — all 6 modes, 7 themes, Telescope, onboarding & Code Visualizer |
+| [`brand/`](brand/) | Vector icon, monochrome mark, PNG sizes 16→1024 & `.ico` ([details](brand/README.md)) |
+| [`design/`](design/) | Full design system & Antigravity Obsidian UI specifications ([DESIGN.md](design/DESIGN.md)) |
+| [`docs/`](docs/) | Architecture, stack rationale, subsystems, benchmarks & landing page |
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- **Rust `1.82+`** and Cargo
+- **`cmake`** on `PATH` *(required because tree-sitter compiles its Wasm runtime against wasmtime's C API)*:
+  - macOS: `brew install cmake`
+  - Linux: install `cmake` via your distribution package manager
+  - Windows: MSYS2 `mingw-w64-*-cmake`
+- **Node.js & npm** *(for UI type-checking, unit tests, and Playwright harnesses)*
+
+### Build, Run & Verify
+
+```bash
+# 1. Initialize the vendored Code Visualizer submodule
+git submodule update --init
+
+# 2. Run the native Tauri desktop app
+cargo run -p proton-shell
+
+# 3. Build a release installer bundle
+cargo tauri build
+
+# 4. Run Rust workspace tests
+cargo test --workspace
+```
+
+```bash
+# Frontend checks, unit tests & isolated Playwright suite
+node ui/serve.mjs                # Serve UI harness standalone → http://localhost:5178
+npm ci && npm run check          # Type-check UI modules & generated TS contracts
+npm run test:unit                # Ordering, CAD, Remote-SSH, Container, Colab & Visualizer unit tests
+npx playwright install chromium
+npm run test:browser             # Full browser suite + preview smoke tests
+```
+
+---
+
+## Agent, Notebook & MCP Setup
+
+### Supported AI Engines
+
+Configure your preferred provider in **Settings → AI & models** (`⌘,`). Proton drives each CLI using your existing sign-in—credentials never leave your local auth store:
+
+| Engine | Invocation Protocol | Sign In | Override Env Var |
+| :--- | :--- | :--- | :--- |
+| **Codex** (`gpt-6-astra` default) | `codex app-server` | `codex login` | `PROTON_CODEX_BIN` |
+| **Claude Code** | `claude` (`stream-json`) | `claude` | `PROTON_CLAUDE_BIN` |
+| **Gemini** | `gemini --experimental-acp` | `gemini` | `PROTON_GEMINI_BIN` |
+| **Antigravity** (`Gemini 4 Argon` default) | `agy` (`stream-json`) | `agy` | `PROTON_AGY_BIN` |
+
+### Data Mode Python Kernel
+
+Cells select the first environment containing `ipykernel` from `PROTON_PYTHON`, active Dev Container Python, project `.venv` / `venv` / `.env`, notebook `metadata.kernelspec`, or your login `PATH`:
 
 ```bash
 python3 -m venv .venv && .venv/bin/python -m pip install ipykernel
 ```
 
-**Research** · investigations, after Google's AI co-scientist, put to Claude
-Code, Codex and Antigravity together — physics and mathematics first, and
-chemistry, biology and computer science beside them. In a round each proposes
-hypotheses, another model family reviews each one, a tournament judged blind
-ranks them by Elo, the best are evolved, and an overview rewrites the plan.
-An investigation is a folder, `research/<slug>/`: the brief, the plan, each
-hypothesis and review, the tournament one match to a line — files that diff
-in Git and can be edited by hand. Research works in the project Data has open,
-or, to keep every investigation in one place whichever project is open, in a
-folder of their own — chosen under the list with Change, and kept in your own
-settings, `~/.config/proton/settings.json`, as
-`{"research": {"folder": "~/Github/Research"}}` — each investigation a folder in
-it beside whatever else is there.
-Run round starts one — about fourteen agent calls, never more than twenty — and
-the Activity tab follows it call by call, each one opening into what it said;
-what you type goes to the team, `/h Title: statement` adds a hypothesis of
-your own, and `/p` with a DOI or an arXiv id adds a paper. Fork copies an
-investigation to take another direction — from the end of any round, or as it
-stands — with the direction you give as its team's first word; the copy says
-where it came from, and the original is left as it is. The Literature tab
-searches arXiv, Semantic Scholar and OpenAlex — told only your queries, never
-your files — and keeps each paper as `literature/P001.md`, with its open PDF
-beside it and out of Git. Each round searches it first, with the plan's or the
-last overview's queries, and every seat proposes its hypotheses knowing what
-was found — Claude Code and Codex searching the papers' full text through
-Proton's own MCP server, Antigravity given the passages that matter — and a
-citation of a page, `[[literature/P003.pdf p. 4]]`, opens the PDF there. Every
-DOI and arXiv id the team cites is checked with arXiv, Crossref and the DOI
-system, and one that cannot be found is marked, said, and told to the team; Semantic Scholar and OpenAlex give more to a free key,
-read from your shell's `SEMANTIC_SCHOLAR_API_KEY` and `OPENALEX_API_KEY` and
-never stored. The Lab's Python — Python 3.12 with numpy, scipy, sympy, mpmath,
-matplotlib, networkx and pandas, from conda-forge, apart from your own
-environments; or, with no conda, a virtual environment of a Python 3.9 or newer
-already here, the same packages from PyPI — is made with your say-so twice:
-once to plan it, and once to make exactly that plan, every package and its
-download in front of you. Code an agent proposes waits in the Lab for you to read; run, it is
-in a sandbox — Seatbelt on macOS, bubblewrap on Linux: no network, nothing
-written outside its own folder, nothing of your home folder read — and its
-folder keeps what it printed, the numbers and pictures it saved, and a record
-of the code and environment by digest and of who approved it. Its pictures are
-drawn in the Lab, and its 3D scenes — spheres and bonds, points, lines, arrows
-and meshes, in frames for anything that moves — open there in three.js to be
-turned and played. So do the molecules it writes: XYZ (a trajectory's frames
-too), PDB, mmCIF, MOL, SDF and SMILES, laid out in 3D from its graph — in ball
-and stick, sticks or spacefill, and a protein as a cartoon of helices and
-strands; click an atom to say what it is, and another for how far apart. What a run showed goes back to the team: a seat of another
-model family reviews it against its hypothesis, in the round or the next. In
-mathematics, the leading hypothesis is stated in Lean 4 with Mathlib each round
-and proved — or its negation — by a seat of another family, Lean's errors going
-back to it until it is proved or its three calls are spent; Lean checks every
-file in the sandbox, a proof counts only on Lean's standard axioms, and the
-hypothesis shows Lean's own statement of what was proved beside its own. Lean and
-Mathlib are Proton's, in `~/.proton/lean` (about 15 GB), made with your say-so
-twice like the Lab's Python.
-Design, Model, Game, Canvas, Diffuse and Video, once modes here, are an app
-of their own now, LaTeX and the Reader are Quark's, and Chat, once the first
-mode here, and Notebook have given way to Baryon. Codex
-still edits `.tex` and `.bib` files, with texlab when it is on `PATH`, and
-PDFs still open in the viewer from any mode.
+### Standalone Library MCP (`proton-mcp`)
 
-**Excel** · a spreadsheet on ⌃4, after Google Sheets and Excel. A workbook
-is a `Name.sheet/` folder of text that diffs — `workbook.json` and a
-`.cells` file a sheet, a line a cell — and `.xlsx`, `.csv` and `.tsv` open
-and save as themselves. Formulas are worked out by Proton's own engine
-(`crates/proton-sheet`): 140 functions, Excel's grammar, references
-across sheets and names, and only what a change reaches worked out again,
-cycles shown as `#CYCLE!`. The grid draws the rows on screen and no more;
-Vim's keys move and act (`v`, `V`, `y`, `d`, `p`, `dd`, `o`, `:sort`,
-`:filter`, `:freeze`), and a spreadsheet's keys and mouse do too — typing
-starts a cell, the fill handle fills, a letter's edge widens its column.
-`/` or `⌘F` finds text in what cells hold or show, its cells marked and
-walked with `n` and `N`, and `⌘⌥F` replaces it, one cell or all as one undo;
-a formula it would leave unreadable is left as it was, and said.
-Number formats, bold and colour, frozen panes, sorting, filters, colour
-rules, and line, bar, scatter and pie charts drawn over the cells and kept
-in `.xlsx`. The agent reads, writes and charts the workbook with its sheet
-tools, `@sheet` sends what is selected, and a range goes to Data as a
-dataframe and a notebook's table comes back as a sheet. Edits are held until
-⌘S, and quitting with an unsaved workbook asks first.
-
-**Circuit** · digital logic on ⌃5, after hneemann's
-[Digital](https://github.com/hneemann/Digital). A project is a
-`Name.circuit/` folder of text — a `.circ` file a circuit, a line a part or
-a wire, test tables, memory contents as `.hex` and state machines — and
-Digital's `.dig` files open as projects of their own. Gates, flip-flops,
-registers, counters, memories, multiplexers, arithmetic, splitters, tunnels
-and displays are placed, wired, turned and copied with the keys or the
-mouse, and circuits placed in one another. Proton's simulator
-(`crates/proton-circuit`) runs them as Digital does, a gate's delay at a time
-when asked, the wires coloured by their values and inputs clicked; a quick
-run clocks a CPU at hundreds of kilohertz until a Break rises. Test tables in
-Digital's language run against a circuit and its signals are graphed; truth
-tables, minimised expressions (Quine–McCluskey) and Karnaugh maps come from
-a circuit, and circuits from expressions or from a state machine written as
-text. Out go Verilog, VHDL and SVG. The agent reads, edits, tests and
-analyses circuits with its circuit tools, and `@circuit` sends the circuit on
-screen. Edits are held until ⌘S.
-
-**Logic** · on ⌃6, a calculator after
-[logic-calculator.com](https://logic-calculator.com/) and a model finder
-after John Slaney's [Logic for Fun](https://logic4fun.comp.anu.edu.au/), with
-proofs. A `.logic` file is a worksheet or a theory in Proton's language, a
-`.l4f` file Logic4Fun's, and a `.proof` file a proof; all are text. The line at
-the cursor is answered as you type: a formula's truth table, whether it is a
-tautology, its normal forms, least sum of products and Karnaugh map; an
-argument's validity, with a countermodel or its semantic tableau drawn; two
-formulas' equivalence. A theory's models are found and counted
-(`crates/proton-logic`, eight queens' 92 in 16 ms), and when there is none,
-the fewest lines that cannot all hold are marked. Proofs in natural
-deduction (Fitch), the sequent calculus and resolution are checked line by
-line, each mistake named, and found by Proton — always for propositional
-logic. A formula's table can be built in Circuit. The agent asks, solves,
-proves and writes with its logic tools, and `@logic` sends the file and the line
-at the cursor. Edits are held until ⌘S.
-
-**CAD** · on ⌃7, parametric parts on a kernel of Proton's own
-(`crates/proton-cad`, planned in [`docs/CAD.md`](docs/CAD.md)). A `.part` file
-is text: parameters, sketches of lines, arcs and circles held by constraints
-and dimensions, and features made from them — extrudes and revolves joined
-to, cut from or met with a body, holes tapped, counterbored or countersunk,
-patterns and mirrors, edges rounded or chamfered, bodies shelled, profiles
-swept along paths and lofted, sheet metal bent along a sketch's lines and
-laid flat for a laser — on booleans of Proton's own, each body
-checked closed and its volume integrated exactly. The steps are
-listed on the left, each with its mistake; the part is drawn in 3D; a sketch
-opens flat on its plane, where the mouse draws and holds shapes, a dimension
-is typed over in place and a point dragged with the solver holding the rest,
-and the solver says how much is still free; in 3D an edge under the pointer
-is picked to round or chamfer. Every edit is a line of the file,
-which the Text tab shows and takes typing. Bodies are written as STL or 3MF
-for a printer, or as STEP, exact, for a machinist or another CAD program.
-An `.assembly` places parts by mates — two faces picked and held flat,
-flush, on one axis, a gap or an angle apart — solved by the same solver,
-which says what can still move; it checks where parts overlap or come too
-near, lists the parts in a bill of materials, and takes itself apart for an
-exploded view. A library makes parts from published standards — a Mini-ITX
-board on ATX's holes, SFX supplies, graphics cards, fans, radiators, pumps,
-G1/4 fittings, ISO screws, the FormD T1 and its limits — each written into
-the folder as a part file like any other — and a maker's own STEP or STL of
-a pump or a fan is placed and mated to just the same; a DXF is drawn into
-a sketch. Routes run hard or soft tube
-between fittings' sockets, bent to the tube's radius, with the length to
-cut and where to bend it, and draw the loop in the order the coolant goes.
-A `.drawing` lays a part or an assembly out on a sheet: views projected with
-the edges behind dashed, sections hatched, details, dimensions measured on
-the model, a title block; for an assembly, its blueprint — four sides, an
-exploded view, a section, every part ballooned to the bill of materials and
-the tightest gaps measured — on paper or white on blue. Views are dragged
-where they go, and the sheet is written as PDF, SVG or DXF. The agent, on
-CAD's Agent tab or anywhere with `@cad`, reads, writes, measures and checks
-parts, assemblies and drawings — a build against the FormD T1's published
-limits too — and what it writes is held like your own. A `.schematic` is
-the start of a custom board: parts from a library that has the PC's own
-connectors (ATX, EPS, PCIe, SATA, fan, ARGB and the front-panel USB
-headers), nets that say the current they carry, the electrical rules
-checked, the sheet drawn with each pin's net, and a netlist for KiCad —
-whose own symbol and footprint libraries it reads, from the project or
-where KiCad is installed.
-Footprints are worked out by IPC-7351B's equations. A schematic lays out
-its `.board` — cut, if you like, from a sketch of the part it fits in —
-where parts are dragged into place and tracks drawn from pad to pad, the
-design rules checking clearances, shorts, the board's edge and each
-track's width for the current its net carries — then written as Gerbers,
-drills, a bill of materials and placements for a fab to make, and as a
-3D part to place in the build's assembly. Edits are held until
-⌘S.
-
-## The three things that hold it together
-
-**Modal editing is an application service, not an editor feature.** The vim
-engine dispatches resolved actions — `Delete·Line` — and every mode implements
-the same verb set. `dd` deletes a line in Codex and a cell in Data. Leader is
-`␣`, and Telescope is the spine: one fuzzy finder over files, symbols, cells
-and traces.
-
-**Every document is a text file that diffs in Git.** Notebooks,
-investigations and conversations included. That is what lets the agent edit them by writing a patch
-instead of driving a GUI, and what makes any of it reviewable.
-
-**The agent writes, and you can take it back.** A file it changes or creates
-is written in the project at once, and its row in the pane has an Undo that
-puts it back as it was — if nothing has changed it since. With "Let the agent
-write files" off, its edits are staged as a diff, hunk by hunk, for you to
-accept; a file with unsaved changes of yours, or outside the project, is always
-staged. A command it wants to run — a build, a test, an install — waits on its
-row for you to Run or Skip, and what it printed goes back to it. Asked in Codex, a question carries the file you have open — once, then only
-when it has changed — named by a chip you can click to stop it. It shows its tool calls with results and timings, and what it
-says about your notes carries a citation you can open. Its answers are
-markdown: code comes in blocks coloured the way the editor colours that
-language, with a button to copy it, and TeX (`$…$`, `\(…\)`, `$$…$$`, `\[…\]`)
-is drawn as equations by [KaTeX](https://katex.org), vendored in
-`ui/vendor/katex/` and loaded the first time an answer has one. Each project's
-threads are files in its `.proton/chats/`; the clock in the agent header lists
-them, and the one open comes back after a restart.
-
-## Codex agent connection
-
-In **Settings → AI & models**, select **Codex** and **gpt-6-astra** (also the
-Codex default). Proton uses your existing Codex sign-in; credentials are managed
-by Codex and are never copied into project settings. On macOS it prefers the
-Codex runtime bundled with the desktop app. Other installations can supply a
-current `codex` executable on PATH or set `PROTON_CODEX_BIN` to its full path.
-
-The connection uses the [Codex app-server protocol](https://learn.chatgpt.com/docs/app-server).
-Streaming replies and tool calls appear in Proton. Workspace tools retain
-Proton's file boundaries and patch review. Codex runs without an attached
-environment; unsupported permission requests fail visibly instead of being
-approved automatically. A recent runtime with experimental dynamic tools is
-required. Each question starts an ephemeral Codex thread with Proton's saved
-conversation; this adapter does not resume Codex desktop tasks.
-
-## The engines
-
-Research runs on the real CLIs, each on its own sign-in,
-driven over the protocol it offers hosts — your account, your settings and your
-subscription, not an API key:
-
-| Agent | Runs | Sign in with |
-| --- | --- | --- |
-| Claude Code | `claude`, stream-json mode | `claude` |
-| Codex | `codex app-server` | `codex login` (ChatGPT plan) |
-| Gemini | `gemini --experimental-acp` | `gemini` (Google) |
-| Antigravity | `agy`, stream-json print mode | `agy` |
-
-Proton finds each in `~/.local/bin`, on your login shell's PATH, or at
-`PROTON_CLAUDE_BIN`, `PROTON_CODEX_BIN`, `PROTON_GEMINI_BIN` or `PROTON_AGY_BIN`.
-
-## Antigravity agent connection
-
-A Google AI subscription has no API key, so the **Gemini** provider cannot use
-it. **Antigravity** can: in **Settings → AI & models**, select it, and Proton
-runs Antigravity's `agy` command on your own Google sign-in. Run `agy` once in a
-terminal to sign in. Proton finds it in `~/.local/bin`, where the Antigravity
-installer puts it, or on PATH, or inside the Gemini desktop app
-(`Gemini.app/Contents/Helpers/agy`), or at
-`PROTON_AGY_BIN`. Gemini 4 Argon (High)
-is the default, and `agy models` lists the rest. Research gives its
-Antigravity seat the newest Gemini Antigravity offers, at its highest
-thinking level.
-
-Unlike Codex, `agy` cannot be handed Proton's tools for a single run, so it
-works in the project with its own. Its steps appear in the agent pane as they
-happen. It may always read and search. It may not run commands. It may not
-write files either, until **Let Antigravity edit files** is turned on. That
-switch is the one exception to *the agent proposes, you apply*: with it on,
-edits go straight to disk, not through the diff review. Open files it changed
-are re-read when the turn ends, unless they have unsaved work in them.
-`agy` also reads your own global instructions, `~/.gemini/GEMINI.md`, as it does
-anywhere else.
-
-## Your own library
-
-The one piece that is not an editor feature. Point Proton at directories of your
-own writing — a vault, course notes, a papers folder — and it cuts them into
-passages, ranks them with BM25, and answers with a citation you can click:
-
-```
-[[01 - Systems/COMP2310 - The Memory Hierarchy.md § 4. Caching L124-143]]
-[[Computer Systems A Programmer's Perspective.pdf § Chapter 6 p. 701]]
-```
-
-Notes are cited by line and PDFs by page, because a page is the only place in a
-PDF a reader can be sent — and a citation opens Proton's own viewer at it.
-`␣fl` searches it, the agent searches it, and it is checked for changes while
-the editor runs. Any PDF opens in the viewer, from the tree or `␣ff` in any
-mode: its pages drawn as you reach them, its text selectable, `j`/`k` and
-Space to read, `+`/`−` and `0` to zoom and fit, Escape to put it away. To
-annotate or rearrange one, open it in Quark.
-
-Nothing is read until you list it in `.proton/settings.json`, and nothing outside
-a listed directory is ever read — no symlink is followed out of one. A library
-that could reach anywhere under your home directory is one that can put a medical
-record in a prompt by accident.
-
-**It also works outside Proton.** `proton-mcp` serves the same library over MCP,
-so the CLI you already have a subscription to can search and cite your notes. It
-ships with the app — in `Proton.app/Contents/Resources/` on a Mac, beside
-`Proton.exe` on Windows, in `/usr/lib/Proton/` on Linux:
+Expose your indexed Markdown notes and PDFs to Claude Code, Gemini CLI, or any MCP client offline with zero per-query cost:
 
 ```bash
-claude mcp add proton -- <path>/proton-mcp
+# macOS bundle path (Linux: /usr/lib/Proton/proton-mcp, Windows: beside Proton.exe)
+claude mcp add proton -- /Applications/Proton.app/Contents/Resources/proton-mcp
 ```
 
-Retrieval is BM25 over local files, so it needs no key, costs nothing per query,
-and works on a train.
+---
 
-## Status
+## Keybindings
 
-**M0–M7 done.** Real: buffers, splits, Telescope, tree-sitter highlighting,
-language servers, git gutters, the debugger, the terminal, the agent with tool
-use and per-hunk review, the Code Visualizer, the Wasm plugin host, Data mode
-with a live Jupyter kernel, and the library above.
+Bare digits remain Vim motion counts, so top-level mode switching uses `⌃`:
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the milestones.
+| Shortcut | Action |
+| :--- | :--- |
+| `⌃1` – `⌃6` | Switch modes (**Codex**, **Data**, **Excel**, **Circuit**, **Logic**, **CAD**) |
+| `⌘K` | Open **Telescope** fuzzy picker (files, symbols, cells, traces) |
+| `␣` | **Leader** key (Normal mode) |
+| `␣ff` / `␣fg` / `␣fl` | Find files / Live grep / Search local Library |
+| `␣w` | Window split controls |
+| `␣ku` / `␣kr` / `␣ks` / `␣ki` | Start/rebuild/stop/init **Dev Container** |
+| `⌘⇧O` / `:ssh <host>` | Connect via **Remote-SSH** |
+| `` ⌃` `` | Toggle GPU terminal |
+| `i` / `v` / `⎋` | Insert / Visual / Normal mode |
+| `:` | Ex command line (`:ssh`, `:container`, `:sort`, `:filter`, etc.) |
+| `⌘,` | Open Settings |
+
+---
+
+## Documentation
+
+| Document | Topic |
+| :--- | :--- |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Crate layout, core/UI seam, capability matrix & milestones |
+| [`docs/STACK.md`](docs/STACK.md) | Technical choices: Rust, `ropey`, tree-sitter, Wasmtime & renderer evaluation |
+| [`design/DESIGN.md`](design/DESIGN.md) | Antigravity Obsidian design system, typography & GPU terminal architecture |
+| [`docs/CODE-VISUALIZER.md`](docs/CODE-VISUALIZER.md) | Native Code Visualizer integration & trace protocol |
+| [`docs/DEVCONTAINERS.md`](docs/DEVCONTAINERS.md) | `devcontainer.json`, Graviton/Docker/Podman/nerdctl & path mapping |
+| [`docs/REMOTE_SSH.md`](docs/REMOTE_SSH.md) | Remote-SSH architecture, NDJSON protocol & port forwarding |
+| [`docs/EXCEL.md`](docs/EXCEL.md) | Spreadsheet engine, formula grammar & `.sheet/` format |
+| [`docs/CIRCUIT.md`](docs/CIRCUIT.md) | Digital simulator, `.circuit/` / `.dig` support & HDL export |
+| [`docs/LOGIC.md`](docs/LOGIC.md) | Logic language, finite model finder & proof checker |
+| [`docs/CAD.md`](docs/CAD.md) | Parametric B-Rep CAD kernel, assemblies, drawings & PCB design |
+| [`docs/PERF-AUDIT-2026-10-13.md`](docs/PERF-AUDIT-2026-10-13.md) | Performance audit methodology & release measurements |
+| [`brand/README.md`](brand/README.md) | Brand assets, SVG master & icon export pipeline |

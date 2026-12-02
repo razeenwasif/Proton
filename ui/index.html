@@ -1497,8 +1497,204 @@
           <p>A file in the project, beside <code>.proton/debug.json</code>, so it diffs and can be committed if the team wants the same editor. Keys this build does not recognise are left alone.</p>
           <p><code data-settings-path></code></p>
         </div>
+        <div class="setting">
+          <h4>Initial setup</h4>
+          <p>Re-run the first-launch walkthrough to configure theme, AI provider, and starting workspace.</p>
+          <button class="btn" type="button" data-open-onboarding>Run Initial Setup…</button>
+        </div>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="overlay float" id="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" tabindex="-1">
+  <div class="onb-shell">
+    <aside class="onb-rail" aria-label="Setup steps">
+      <div class="onb-brand">
+        <span class="onb-mark"><svg class="i"><use href="#i-proton"/></svg></span>
+        <div>
+          <div class="onb-name">PROTON</div>
+          <div class="onb-ver">Initial Setup</div>
+        </div>
+      </div>
+      <nav class="onb-steps" aria-label="Steps">
+        <button class="onb-step on" type="button" data-onb-step="0" aria-current="step">
+          <span class="onb-num">01</span>
+          <span class="onb-lbl"><strong>Welcome</strong><small>Six instruments, one core</small></span>
+        </button>
+        <button class="onb-step" type="button" data-onb-step="1">
+          <span class="onb-num">02</span>
+          <span class="onb-lbl"><strong>Appearance</strong><small>Theme, glass &amp; density</small></span>
+        </button>
+        <button class="onb-step" type="button" data-onb-step="2">
+          <span class="onb-num">03</span>
+          <span class="onb-lbl"><strong>AI &amp; Models</strong><small>Provider &amp; CLI auth</small></span>
+        </button>
+        <button class="onb-step" type="button" data-onb-step="3">
+          <span class="onb-num">04</span>
+          <span class="onb-lbl"><strong>Workspace</strong><small>Mode, project &amp; keys</small></span>
+        </button>
+      </nav>
+      <div class="onb-rail-foot">
+        <button class="btn onb-skip" type="button" data-onb-skip>Skip setup</button>
+      </div>
+    </aside>
+
+    <section class="onb-stage">
+      <div class="onb-body">
+        <div class="onb-panel" data-onb-panel="0">
+          <div class="onb-eyebrow">Welcome to Proton</div>
+          <h2 id="onboarding-title">One modal workspace for every engineering surface.</h2>
+          <p class="onb-lead">Proton pairs a sub-millisecond Rust core with native macOS rendering — unifying Vim editing, interactive notebooks, spreadsheets, SPICE circuits, formal logic, parametric CAD, and multi-agent AI without Electron overhead.</p>
+          <div class="onb-pillars">
+            <div class="onb-pillar">
+              <span class="onb-pk"><kbd>⌃1</kbd>–<kbd>⌃6</kbd></span>
+              <div>
+                <strong>Six Live Modes</strong>
+                <p>Switch cleanly between Codex, Data, Excel, Circuit, Logic, and CAD inside a single shared project context.</p>
+              </div>
+            </div>
+            <div class="onb-pillar">
+              <span class="onb-pk"><kbd>␣ct</kbd></span>
+              <div>
+                <strong>Native Code Visualizer</strong>
+                <p>Step forward and backward through live heap graphs, call trees, and physical memory layout in Python, C, and Rust.</p>
+              </div>
+            </div>
+            <div class="onb-pillar">
+              <span class="onb-pk"><kbd>␣</kbd></span>
+              <div>
+                <strong>Remote &amp; Local AI</strong>
+                <p>Run Claude, Codex, Gemini, or Antigravity natively alongside SSH tunnels, Dev Containers, and Google Colab GPU/TPU runtimes.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="onb-panel" data-onb-panel="1" hidden>
+          <div class="onb-eyebrow">02 · Appearance</div>
+          <h2>Tune your obsidian &amp; palette.</h2>
+          <p class="onb-lead">Themes take effect immediately across the entire window — including floating surfaces, terminal colors, and visualizer edges.</p>
+          <div class="onb-field-block">
+            <div class="onb-label">Workspace Theme</div>
+            <div class="onb-themes">
+              <button class="theme-card on" type="button" data-onb-theme="antigravity-obsidian">
+                <span class="sw"><i style="background:#0b0b0e"></i><i style="background:#ec6a88"></i><i style="background:#ebdbb2"></i><i style="background:#b8bb25"></i><i style="background:#fb4833"></i></span>
+                <span class="nm">Antigravity Obsidian</span>
+              </button>
+              <button class="theme-card" type="button" data-onb-theme="aura-dark">
+                <span class="sw"><i style="background:#15141b"></i><i style="background:#a277ff"></i><i style="background:#ebdbb2"></i><i style="background:#b8bb25"></i><i style="background:#fb4833"></i></span>
+                <span class="nm">Aura Dark</span>
+              </button>
+              <button class="theme-card" type="button" data-onb-theme="tokyo-night">
+                <span class="sw"><i style="background:#16161e"></i><i style="background:#7aa2f7"></i><i style="background:#bb9af7"></i><i style="background:#9ece6a"></i><i style="background:#e0af68"></i></span>
+                <span class="nm">Tokyo Night</span>
+              </button>
+              <button class="theme-card" type="button" data-onb-theme="one-dark">
+                <span class="sw"><i style="background:#282c34"></i><i style="background:#61afef"></i><i style="background:#c678dd"></i><i style="background:#98c379"></i><i style="background:#e5c07b"></i></span>
+                <span class="nm">One Dark</span>
+              </button>
+              <button class="theme-card" type="button" data-onb-theme="catppuccin">
+                <span class="sw"><i style="background:#1e1e2e"></i><i style="background:#89b4fa"></i><i style="background:#cba6f7"></i><i style="background:#a6e3a1"></i><i style="background:#f9e2af"></i></span>
+                <span class="nm">Catppuccin Mocha</span>
+              </button>
+              <button class="theme-card" type="button" data-onb-theme="nord">
+                <span class="sw"><i style="background:#2e3440"></i><i style="background:#88c0d0"></i><i style="background:#b48ead"></i><i style="background:#a3be8c"></i><i style="background:#ebcb8b"></i></span>
+                <span class="nm">Nord</span>
+              </button>
+              <button class="theme-card" type="button" data-onb-theme="gruvbox-dark">
+                <span class="sw"><i style="background:#282828"></i><i style="background:#83a598"></i><i style="background:#d3869b"></i><i style="background:#b8bb26"></i><i style="background:#fabd2f"></i></span>
+                <span class="nm">Gruvbox Dark</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="onb-split-row">
+            <div class="onb-field-block">
+              <div class="onb-label">Translucency</div>
+              <div class="seg" style="width:max-content">
+                <button type="button" data-onb-translucency="subtle">Subtle</button>
+                <button type="button" class="on" data-onb-translucency="medium">Medium</button>
+                <button type="button" data-onb-translucency="heavy">Heavy</button>
+              </div>
+            </div>
+            <div class="onb-field-block">
+              <div class="onb-label">Interface Density</div>
+              <div class="seg" style="width:max-content">
+                <button type="button" class="on" data-onb-density="comfortable">Comfortable</button>
+                <button type="button" data-onb-density="compact">Compact</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="onb-panel" data-onb-panel="2" hidden>
+          <div class="onb-eyebrow">03 · AI &amp; Models</div>
+          <h2>Choose your default engineering agent.</h2>
+          <p class="onb-lead">Proton drives local CLI sign-ins or environment keys directly — no extra proxy or separate account required.</p>
+          <div class="onb-providers">
+            <button class="onb-card on" type="button" data-onb-provider="claude">
+              <strong>Claude</strong>
+              <span>Anthropic CLI &amp; API</span>
+            </button>
+            <button class="onb-card" type="button" data-onb-provider="codex">
+              <strong>Codex</strong>
+              <span>GPT-6 Astra · Codex CLI</span>
+            </button>
+            <button class="onb-card" type="button" data-onb-provider="gemini">
+              <strong>Gemini</strong>
+              <span>Google Gemini CLI / API</span>
+            </button>
+            <button class="onb-card" type="button" data-onb-provider="antigravity">
+              <strong>Antigravity</strong>
+              <span>agy login · Gemini 4 Argon</span>
+            </button>
+          </div>
+          <div class="onb-field-block">
+            <label class="st-field">Override Model (optional)
+              <input type="text" data-onb-model spellcheck="false" placeholder="provider default">
+            </label>
+          </div>
+          <div class="onb-auth-box">
+            <span class="onb-label">Credential status</span>
+            <p data-onb-auth>Checking active provider credentials…</p>
+          </div>
+        </div>
+
+        <div class="onb-panel" data-onb-panel="3" hidden>
+          <div class="onb-eyebrow">04 · Starting Workspace</div>
+          <h2>Pick a mode and jump straight in.</h2>
+          <p class="onb-lead">Choose your opening instrument, connect a local or cloud workspace, or launch straight into Proton.</p>
+          <div class="onb-modes">
+            <button class="onb-mode on" type="button" data-onb-mode="codex"><strong>Codex</strong><kbd>⌃1</kbd></button>
+            <button class="onb-mode" type="button" data-onb-mode="data"><strong>Data</strong><kbd>⌃2</kbd></button>
+            <button class="onb-mode" type="button" data-onb-mode="sheet"><strong>Excel</strong><kbd>⌃3</kbd></button>
+            <button class="onb-mode" type="button" data-onb-mode="circuit"><strong>Circuit</strong><kbd>⌃4</kbd></button>
+            <button class="onb-mode" type="button" data-onb-mode="logic"><strong>Logic</strong><kbd>⌃5</kbd></button>
+            <button class="onb-mode" type="button" data-onb-mode="cad"><strong>CAD</strong><kbd>⌃6</kbd></button>
+          </div>
+          <div class="onb-actions-row">
+            <button class="btn" type="button" data-onb-action="folder"><svg class="i"><use href="#i-folder"/></svg> Open Folder…</button>
+            <button class="btn" type="button" data-onb-action="remote">Connect Remote-SSH…</button>
+            <button class="btn" type="button" data-onb-action="colab">Connect Google Colab…</button>
+          </div>
+          <div class="onb-keys">
+            <div><kbd>␣</kbd><span>Leader menu</span></div>
+            <div><kbd>⌘K</kbd><span>Telescope</span></div>
+            <div><kbd>␣ct</kbd><span>Visualizer</span></div>
+            <div><kbd>⌘,</kbd><span>Settings</span></div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="onb-foot">
+        <span class="onb-counter" data-onb-counter>Step 1 of 4</span>
+        <div class="onb-foot-btns">
+          <button class="btn" type="button" data-onb-prev disabled>Back</button>
+          <button class="btn primary" type="button" data-onb-next>Continue</button>
+        </div>
+      </footer>
+    </section>
   </div>
 </div>
 

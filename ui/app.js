@@ -37,6 +37,7 @@ import { createContainer } from "./container.js";
 import { createRemote, parseSshCommand } from "./remote.js";
 import { createColab } from "./colab.js";
 import { createVisualizer } from "./visualizer.js";
+import { createOnboarding, resetOnboardingStorage, shouldAutoOpenOnboarding } from "./onboarding.js";
 import { markdown } from "./markdown.js";
 // As `highlightCode`: `highlight` here is the picker's, for the letters a query matched.
 import { highlight as highlightCode } from "./highlight.js";
@@ -161,6 +162,7 @@ function renderSettings(event) {
       const want = chosen ?? buttons[0]?.dataset.value;
       buttons.forEach((b) => b.classList.toggle("on", b.dataset.value === want));
     });
+    onboardingUi?.syncFromSettings(lastSettings);
   } finally {
     applying = false;
   }
@@ -940,17 +942,27 @@ $("#sl-container")?.addEventListener("keydown", (e) => {
 });
 
 /* ── overlays ─────────────────────────────────────────────────────────── */
-const OVERLAYS = ["telescope", "whichkey", "cmdline", "settings", "remote-modal", "colab-modal"];
+const OVERLAYS = ["telescope", "whichkey", "cmdline", "settings", "remote-modal", "colab-modal", "onboarding-modal"];
 const overlays = createOverlays(document, OVERLAYS);
+
+function safeStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 function closeAll() {
   overlays.hide();
 }
 
 async function dismissOverlay() {
-  const coreOwned = pickerOpen || (overlays.active && overlays.active !== "settings" && overlays.active !== "remote-modal" && overlays.active !== "colab-modal");
+  const wasOnboarding = overlays.active === "onboarding-modal";
+  const coreOwned = pickerOpen || (overlays.active && overlays.active !== "settings" && overlays.active !== "remote-modal" && overlays.active !== "colab-modal" && overlays.active !== "onboarding-modal");
   pickerOpen = false;
   closeAll();
+  if (wasOnboarding) await onboardingUi?.close(true);
   if (coreOwned) await sendKey({ key: "Escape" });
 }
 
@@ -996,6 +1008,43 @@ const visualizer = createVisualizer({
   showDock: setDock,
   token,
 });
+
+/* First-launch guided setup dialog. */
+const onboardingUi = createOnboarding({
+  root: $("#onboarding-modal"),
+  hasShell: HAS_SHELL,
+  storage: safeStorage(),
+  openOverlay: async () => {
+    if (overlays.active === "onboarding-modal") return;
+    await open("onboarding-modal");
+  },
+  closeOverlay: dismissOverlay,
+  setTheme,
+  setTranslucency,
+  setDensity: (density) => {
+    const select = /** @type {HTMLSelectElement | null} */ ($('[data-display-setting="ui.density"]'));
+    if (!select) return;
+    select.value = density;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  },
+  setMode: (mode) => coreSetMode(/** @type {any} */ (mode)),
+  dispatch: (cmd) => dispatch(/** @type {any} */ (cmd)),
+  openRemote: () => remoteUi.openModal(),
+  openColab: () => colabUi.openModal(),
+  getInitialState: () => ({
+    theme: document.documentElement.dataset.theme || "antigravity-obsidian",
+    translucency: document.documentElement.dataset.translucency || "medium",
+    density: String(setting("ui.density") ?? document.documentElement.dataset.density ?? "comfortable"),
+    mode: document.documentElement.dataset.mode || "codex",
+    provider: String(setting("agent.provider") ?? "claude"),
+    model: String(setting("agent.model") ?? ""),
+    credential: $("[data-agent-auth]")?.textContent ?? "",
+  }),
+});
+
+$$("[data-open-onboarding]").forEach((el) =>
+  el.addEventListener("click", () => { void onboardingUi.open(0); }),
+);
 
 function drawPointerEdges() {
   visualizer?.redrawEdges();
@@ -3764,7 +3813,7 @@ document.addEventListener("focusin", (e) => {
 document.addEventListener("keydown", (e) => {
   // Modal controls own input before either the terminal or the Vim engine.
   if (e.defaultPrevented) return;
-  if (overlays.active === "settings" || overlays.active === "remote-modal" || overlays.active === "colab-modal") {
+  if (overlays.active === "settings" || overlays.active === "remote-modal" || overlays.active === "colab-modal" || overlays.active === "onboarding-modal") {
     if (e.key === "Escape" || (overlays.active === "settings" && e.metaKey && e.key === ",")) {
       e.preventDefault();
       dismissOverlay();
@@ -4099,6 +4148,9 @@ try {
 function boot() {
   reportEveryViewport();
   if (!HAS_SHELL) dispatch({ type: "openBuffer", path: "crates/proton-core/src/vim.rs" });
+  if (shouldAutoOpenOnboarding({ hasShell: HAS_SHELL, storage: safeStorage() })) {
+    void onboardingUi.open(0);
+  }
 }
 
 if (document.readyState === "complete") boot();
@@ -4111,6 +4163,8 @@ viewportObserver.observe(document.body);
 Object.assign(window, {
   setTheme, setTranslucency, setMode: coreSetMode, setDock, toggleTerminal, open, closeAll,
   dispatch, drawPointerEdges, setHint, enterCell, protonPerformance: performanceReview,
+  openOnboarding: (step = 0) => onboardingUi.open(step),
+  resetOnboarding: () => resetOnboardingStorage(safeStorage()),
   // Circuit's view and what it drew from, for its checks.
   circuitDebug: () => circuit?.debug(),
   // Logic's file and answer, for its checks.
@@ -4844,6 +4898,7 @@ function paintAgent(event) {
   // request will succeed — only that one will be attempted with something.
   const auth = $("[data-agent-auth]");
   if (auth) auth.textContent = event.credential || "";
+  onboardingUi?.setAgentAuth(event.credential || "");
 
   for (const box of $$(".composer .box")) {
     box.classList.toggle("busy", event.activity !== "idle");

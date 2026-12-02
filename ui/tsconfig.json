@@ -59,6 +59,7 @@
     "sheet-chart.js",
     "pdf-view.js",
     "document.js",
-    "visualizer.js"
+    "visualizer.js",
+    "onboarding.js"
   ]
 }

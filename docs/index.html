@@ -3,44 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Proton — Six Instruments. One Modal Window.</title>
-  <meta name="description" content="A native Rust and Tauri v2 workbench for macOS uniting code editing, Jupyter notebooks on Google Colab GPU/TPU, spreadsheets, digital logic, formal proofs, and parametric CAD under a single Vim engine.">
-  <meta name="theme-color" content="#070709">
+  <title>Proton — Precision Modal Workbench for Engineering</title>
+  <meta name="description" content="A native Rust + Tauri v2 workbench for macOS uniting Codex, Jupyter + Colab GPU/TPU, Excel spreadsheets, digital circuits, formal logic, parametric CAD, native Code Visualizer, and multi-agent AI under one sub-millisecond Vim core.">
+  <meta name="theme-color" content="#060608">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='t' x1='0' y1='0' x2='0.35' y2='1'%3E%3Cstop offset='0' stop-color='%237A0F26'/%3E%3Cstop offset='0.55' stop-color='%23520A19'/%3E%3Cstop offset='1' stop-color='%232E050F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='114' fill='url(%23t)'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='15'%3E%3Cellipse cx='256' cy='256' rx='176' ry='62' transform='rotate(-30 256 256)'/%3E%3Cellipse cx='256' cy='256' rx='176' ry='62' transform='rotate(30 256 256)'/%3E%3Cellipse cx='256' cy='256' rx='176' ry='62' transform='rotate(90 256 256)'/%3E%3C/g%3E%3Ccircle cx='256' cy='256' r='44' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
   <style>
     :root {
-      --bg-deep: #070709;
-      --bg-canvas: #0b0b0e;
-      --bg-surface: #121216;
-      --bg-elevated: #17171d;
-      --bg-well: #09090c;
-      --text-primary: #f7f7fa;
-      --text-body: #e4e4e8;
-      --text-muted: #9898a6;
-      --text-faint: #676775;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
+      --bg-deep: #060608;
+      --bg-canvas: #09090d;
+      --bg-surface: #101016;
+      --bg-elevated: #16161f;
+      --ink: #f3f1ed;
+      --ink-2: #c9c6cf;
+      --ink-3: #8c8896;
+      --ink-4: #5e5a68;
+      --line: rgba(255, 255, 255, 0.085);
+      --line-strong: rgba(255, 255, 255, 0.17);
       --accent: #ec6a88;
-      --accent-copper: #e2a07f;
-      --accent-wine: #7a0f26;
-      --accent-contrast: #fff6f8;
+      --accent-soft: rgba(236, 106, 136, 0.14);
+      --copper: #e2a07f;
+      --wine: #7a0f26;
       --ok: #34d399;
       --warn: #fbbf24;
       --info: #38bdf8;
-      --syn-kw: #fb4833;
-      --syn-fn: #b8bb25;
-      --syn-str: #b8bb25;
-      --syn-num: #d3869b;
-      --syn-cmt: #a89984;
-      --syn-type: #fabd2e;
-      --syn-op: #8ec07c;
-      --syn-fg: #ebdbb2;
-      --font-display: "Newsreader", Georgia, "Times New Roman", serif;
-      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+      --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
       color-scheme: dark;
     }
@@ -50,1647 +41,1632 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background-color: var(--bg-canvas);
-      background-image:
-        radial-gradient(960px 540px at 14% -4%, rgba(122, 15, 38, 0.24), transparent 64%),
-        radial-gradient(780px 520px at 88% 8%, rgba(226, 160, 127, 0.10), transparent 62%),
-        linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-canvas) 280px);
-      color: var(--text-body);
-      font: 400 16px/1.6 var(--font-sans);
+      background:
+        radial-gradient(920px 560px at 14% -6%, rgba(122, 15, 38, 0.28), transparent 64%),
+        radial-gradient(760px 500px at 88% 12%, rgba(226, 160, 127, 0.11), transparent 60%),
+        var(--bg-deep);
+      color: var(--ink-2);
+      font: 400 16px/1.6 var(--sans);
       -webkit-font-smoothing: antialiased;
       overflow-x: clip;
     }
 
     h1, h2, h3, h4, p { margin: 0; }
-    a { color: inherit; }
+    a { color: inherit; text-decoration: none; }
     button { font: inherit; color: inherit; }
-    code, pre, kbd { font-family: var(--font-mono); }
 
-    :focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-      border-radius: 6px;
+    /* Architectural grid + film grain */
+    .grid-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+      background-size: 96px 96px;
+      mask-image: radial-gradient(ellipse 85% 65% at 50% 25%, #000 35%, transparent 100%);
     }
 
-    .container {
-      width: min(1160px, 100% - 32px);
-      margin-inline: auto;
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.036;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
     }
 
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font: 500 12px/1 var(--font-mono);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent-copper);
-    }
-
-    .eyebrow::before {
-      content: "";
-      width: 22px;
-      height: 1px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-copper));
-    }
-
-    /* ── Header / Nav ───────────────────────────────────────────────── */
-    .nav-wrap {
-      position: sticky;
+    .scroll-progress {
+      position: fixed;
       top: 0;
-      z-index: 40;
-      background: rgba(11, 11, 14, 0.84);
-      backdrop-filter: blur(14px) saturate(140%);
-      -webkit-backdrop-filter: blur(14px) saturate(140%);
-      border-bottom: 1px solid var(--border-subtle);
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 80;
+      background: linear-gradient(90deg, var(--accent), var(--copper));
+      transform-origin: left center;
+      transform: scaleX(0);
+      pointer-events: none;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      width: min(1240px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    /* Navigation */
+    .nav-shell {
+      position: sticky;
+      top: 16px;
+      z-index: 60;
+      width: min(1240px, calc(100% - 32px));
+      margin: 16px auto 0;
     }
 
     .nav {
       display: flex;
       align-items: center;
-      gap: 20px;
-      min-height: 64px;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 14px 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(12, 12, 16, 0.72);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      backdrop-filter: blur(22px) saturate(160%);
+      box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      text-decoration: none;
-      color: var(--text-primary);
-      flex: none;
+      font: 600 13px var(--sans);
+      letter-spacing: 0.14em;
+      color: var(--ink);
     }
 
-    .brand svg {
-      width: 28px;
-      height: 28px;
-      display: block;
-    }
-
-    .brand-name {
-      font: 500 20px/1 var(--font-display);
-      letter-spacing: -0.015em;
-    }
+    .brand svg { width: 22px; height: 22px; color: var(--accent); flex: none; }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 4px;
-      margin-left: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
+      gap: 6px;
     }
-    .nav-links::-webkit-scrollbar { display: none; }
 
     .nav-links a {
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--text-muted);
-      padding: 7px 12px;
-      border-radius: 8px;
-      white-space: nowrap;
-      transition: color 0.18s var(--ease), background-color 0.18s var(--ease);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font: 500 13px var(--sans);
+      color: var(--ink-3);
+      transition: color 180ms ease, background-color 180ms ease;
     }
 
     .nav-links a:hover {
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.05);
     }
 
-    .nav-actions {
-      margin-left: auto;
-      display: flex;
+    .nav-cta {
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-      flex: none;
+      gap: 8px;
     }
 
-    /* ── Buttons ────────────────────────────────────────────────────── */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 9px 16px;
-      border-radius: 9px;
-      border: 1px solid var(--border-strong);
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--text-primary);
-      font-size: 14px;
-      font-weight: 500;
-      text-decoration: none;
+      gap: 9px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink);
+      font: 550 13.5px var(--sans);
       cursor: pointer;
-      white-space: nowrap;
-      transition: transform 0.18s var(--ease), background-color 0.18s var(--ease), border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+      transition: transform 240ms var(--ease), background-color 180ms ease, border-color 180ms ease, box-shadow 240ms ease;
     }
 
     .btn:hover {
-      background: rgba(255, 255, 255, 0.07);
-      border-color: rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.28);
       transform: translateY(-1px);
     }
 
-    .btn:active { transform: translateY(0) scale(0.985); }
-
-    .btn-primary {
-      border-color: rgba(236, 106, 136, 0.55);
-      background: linear-gradient(135deg, #98183a 0%, #680d22 100%);
-      color: var(--accent-contrast);
-      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 8px 24px -10px rgba(236, 106, 136, 0.55);
+    .btn.primary {
+      background: var(--ink);
+      color: var(--bg-deep);
+      border-color: var(--ink);
+      font-weight: 650;
+      box-shadow: 0 10px 30px -10px rgba(236, 106, 136, 0.45);
     }
 
-    .btn-primary:hover {
-      background: linear-gradient(135deg, #ae1c43 0%, #7a1029 100%);
-      border-color: rgba(236, 106, 136, 0.8);
+    .btn.primary:hover {
+      background: #ffffff;
+      box-shadow: 0 14px 36px -8px rgba(236, 106, 136, 0.65);
     }
 
-    .btn-lg { padding: 12px 20px; font-size: 15px; border-radius: 10px; }
+    .btn.sm { padding: 8px 15px; font-size: 12.5px; }
 
-    .btn svg { width: 16px; height: 16px; flex: none; }
-
-    /* ── Hero ───────────────────────────────────────────────────────── */
+    /* Hero */
     .hero {
-      padding: 64px 0 48px;
-    }
-
-    .hero-head {
       display: grid;
-      gap: 20px;
-      justify-items: start;
-      max-width: 760px;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 36px;
+      align-items: center;
+      padding: 72px 0 56px;
+      min-height: calc(100vh - 110px);
     }
 
-    .hero-badge {
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 22px;
+    }
+
+    .eyebrow {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 5px 12px;
+      gap: 10px;
+      padding: 6px 13px;
       border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-surface);
-      font: 500 12px/1.2 var(--font-mono);
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
+      border: 1px solid rgba(236, 106, 136, 0.3);
+      background: rgba(236, 106, 136, 0.08);
+      font: 500 11.5px var(--mono);
+      letter-spacing: 0.06em;
+      color: var(--accent);
     }
 
-    .hero-badge .dot {
+    .pulse-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--ok);
-      box-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
     }
 
     .hero h1 {
-      font-family: var(--font-display);
-      font-weight: 500;
-      font-size: clamp(2.65rem, 6vw, 4.5rem);
-      line-height: 1.03;
-      letter-spacing: -0.028em;
-      color: var(--text-primary);
+      font: 600 clamp(2.9rem, 6.8vw, 5.9rem)/0.98 var(--sans);
+      letter-spacing: -0.04em;
+      color: var(--ink);
     }
 
     .hero h1 em {
+      font-family: var(--serif);
       font-style: italic;
-      color: var(--accent);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: transparent;
+      background: linear-gradient(110deg, var(--ink) 15%, var(--accent) 62%, var(--copper) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
     }
 
     .hero-sub {
-      max-width: 60ch;
-      font-size: clamp(1rem, 1.5vw, 1.15rem);
-      line-height: 1.6;
-      color: var(--text-muted);
+      max-width: 56ch;
+      font: 400 clamp(1.02rem, 1.4vw, 1.18rem)/1.65 var(--sans);
+      color: var(--ink-3);
     }
 
-    .hero-cta {
+    .hero-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 12px;
-      margin-top: 4px;
+      padding-top: 4px;
     }
 
-    .hero-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 18px;
-      font: 400 12.5px/1.4 var(--font-mono);
-      color: var(--text-faint);
-      font-variant-numeric: tabular-nums;
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      width: 100%;
+      padding-top: 24px;
+      margin-top: 8px;
+      border-top: 1px solid var(--line);
     }
 
-    /* ── Interactive App Showcase ───────────────────────────────────── */
-    .showcase-wrap {
-      margin-top: 48px;
+    .metric strong {
+      display: block;
+      font: 600 18px/1.2 var(--mono);
+      color: var(--ink);
     }
 
-    .window-shell {
-      border-radius: 16px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-well);
-      box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.06) inset,
-        0 30px 70px -28px rgba(0, 0, 0, 0.9),
-        0 10px 24px -12px rgba(0, 0, 0, 0.7);
+    .metric span {
+      font: 11.5px var(--mono);
+      color: var(--ink-3);
+      letter-spacing: 0.04em;
+    }
+
+    /* Interactive Orbital Canvas */
+    .orbital-stage {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      max-width: 520px;
+      margin-left: auto;
+      border-radius: 28px;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(236, 106, 136, 0.14), rgba(10, 10, 14, 0.9) 66%);
       overflow: hidden;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 54px;
-      grid-template-rows: auto 28px;
+      box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    .window-body {
-      display: grid;
-      grid-template-columns: 196px minmax(0, 1fr) 264px;
-      min-height: 410px;
-      background: var(--bg-canvas);
-      min-width: 0;
+    .orbital-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
 
-    .pane-side {
-      background: var(--bg-well);
-      border-right: 1px solid var(--border-subtle);
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .pane-title {
+    .orbital-overlay {
+      position: absolute;
+      inset: auto 18px 18px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font: 500 11px/1 var(--font-mono);
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--text-muted);
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(8, 8, 12, 0.72);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      font: 11.5px var(--mono);
+      color: var(--ink-3);
     }
 
-    .chip {
+    .orbital-overlay strong { color: var(--ink); font-weight: 500; }
+
+    /* Hero staggered motion */
+    .reveal-hero {
+      opacity: 0;
+      transform: translateY(18px);
+      animation: heroIn 850ms var(--ease) forwards;
+    }
+    .d1 { animation-delay: 80ms; }
+    .d2 { animation-delay: 160ms; }
+    .d3 { animation-delay: 240ms; }
+    .d4 { animation-delay: 320ms; }
+    @keyframes heroIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Kinetic Marquee */
+    .ticker-wrap {
+      position: relative;
+      z-index: 2;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: rgba(16, 16, 22, 0.55);
+      overflow: hidden;
+      padding: 14px 0;
+    }
+
+    .ticker-track {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      width: max-content;
+      animation: ticker 36s linear infinite;
+      font: 500 12px var(--mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .ticker-track span { white-space: nowrap; }
+    .ticker-track b { color: var(--accent); font-weight: 500; }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Section typography */
+    section.band {
+      padding: 104px 0;
+    }
+
+    .sec-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+      gap: 32px;
+      align-items: end;
+      margin-bottom: 44px;
+    }
+
+    .sec-kicker {
+      font: 500 11.5px var(--mono);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .sec-title {
+      font: 600 clamp(2rem, 4.1vw, 3.35rem)/1.05 var(--sans);
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .sec-title em {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--copper);
+    }
+
+    .sec-desc {
+      font: 400 15.5px/1.65 var(--sans);
+      color: var(--ink-3);
+      max-width: 52ch;
+    }
+
+    /* Interactive 6-Instrument Window Stage */
+    .stage-window {
+      border-radius: 18px;
+      border: 1px solid var(--line-strong);
+      background: #0b0b10;
+      box-shadow: 0 50px 120px -36px rgba(0, 0, 0, 0.96), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .win-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #0e0e14;
+      flex-wrap: wrap;
+    }
+
+    .lights { display: inline-flex; gap: 7px; }
+    .lights i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+    .lights i:nth-child(1) { background: #ff5f57; }
+    .lights i:nth-child(2) { background: #febc2e; }
+    .lights i:nth-child(3) { background: #28c840; }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mode-tab {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font: 500 11px/1.3 var(--font-mono);
-      border: 1px solid var(--border-subtle);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-3);
+      font: 500 12.5px var(--sans);
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
     }
 
-    .chip.accent {
+    .mode-tab kbd {
+      font: 10.5px var(--mono);
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink-3);
+    }
+
+    .mode-tab:hover { color: var(--ink); background: rgba(255, 255, 255, 0.04); }
+    .mode-tab.on {
+      background: var(--accent-soft);
       border-color: rgba(236, 106, 136, 0.38);
-      background: rgba(236, 106, 136, 0.11);
-      color: var(--accent);
+      color: var(--ink);
+    }
+    .mode-tab.on kbd { color: var(--accent); }
+
+    .win-hint {
+      font: 11.5px var(--mono);
+      color: var(--ink-4);
     }
 
-    .chip.ok {
-      border-color: rgba(52, 211, 153, 0.34);
-      background: rgba(52, 211, 153, 0.10);
-      color: var(--ok);
+    .stage-panes {
+      min-height: 460px;
+      background:
+        radial-gradient(500px 320px at 80% 10%, rgba(236, 106, 136, 0.06), transparent 60%),
+        #09090d;
     }
 
-    .chip.copper {
-      border-color: rgba(226, 160, 127, 0.35);
-      background: rgba(226, 160, 127, 0.10);
-      color: var(--accent-copper);
+    .stage-pane {
+      display: none;
+      padding: 24px;
     }
+    .stage-pane.on { display: block; }
 
-    .tree-list {
+    .pane-grid {
       display: grid;
-      gap: 2px;
-      font: 400 12.5px/1.5 var(--font-mono);
-      color: var(--text-muted);
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 20px;
+      align-items: stretch;
     }
 
-    .tree-row {
-      padding: 3px 8px;
-      border-radius: 6px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .tree-row.active {
-      background: #1c1d26;
-      color: var(--text-primary);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-    }
-
-    .tree-row.indent { padding-left: 18px; }
-    .tree-row.indent2 { padding-left: 28px; }
-
-    .pane-stage {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      background: var(--bg-canvas);
-    }
-
-    .stage-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 14px;
-      border-bottom: 1px solid var(--border-subtle);
-      background: rgba(255, 255, 255, 0.015);
-      font: 400 12px/1 var(--font-mono);
-      color: var(--text-muted);
-      min-width: 0;
-    }
-
-    .stage-bar-path {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .stage-content {
-      padding: 14px 16px;
-      flex: 1;
+    .panel-box {
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #0e0e14;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      overflow-x: auto;
       min-width: 0;
     }
 
-    .pane-agent {
-      background: var(--bg-well);
-      border-left: 1px solid var(--border-subtle);
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .agent-bubble {
-      padding: 9px 11px;
-      border-radius: 9px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      font-size: 12.5px;
-      line-height: 1.5;
-      color: var(--text-body);
-    }
-
-    .agent-reply {
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: var(--text-muted);
-    }
-
-    .agent-diff {
-      border-radius: 8px;
-      border: 1px solid var(--border-subtle);
-      background: #0d0d11;
-      padding: 8px 10px;
-      font: 400 11.5px/1.5 var(--font-mono);
-      overflow-x: auto;
-    }
-
-    .diff-add { color: var(--ok); }
-    .diff-del { color: var(--syn-kw); opacity: 0.85; }
-
-    .agent-composer {
-      margin-top: auto;
-      border: 1px solid var(--border-subtle);
-      border-radius: 9px;
-      background: var(--bg-surface);
-      padding: 8px 10px;
+    .panel-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    /* Right-edge Chrome Rail (matches actual Proton UI) */
-    .chrome-rail {
-      background: #09090c;
-      border-left: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 10px 6px;
       gap: 10px;
-      grid-row: 1;
-      grid-column: 2;
+      font: 500 11.5px var(--mono);
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
     }
 
-    .lights {
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font: 500 11px var(--mono);
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--ok);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+    }
+
+    .badge.rose {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(236, 106, 136, 0.3);
+    }
+
+    .code-lines {
+      font: 12.5px/1.68 var(--mono);
+      color: var(--ink-2);
+      overflow-x: auto;
+    }
+
+    .code-line {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border-subtle);
+      gap: 12px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      transition: background-color 140ms ease;
     }
 
-    .lights span {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      display: block;
+    .code-line.active {
+      background: rgba(236, 106, 136, 0.16);
+      box-shadow: inset 2px 0 0 var(--accent);
+      color: var(--ink);
     }
 
-    .lights .r { background: #ff5f57; }
-    .lights .y { background: #febc2e; }
-    .lights .g { background: #28c840; }
+    .ln { color: var(--ink-4); width: 18px; text-align: right; user-select: none; flex: none; }
 
-    .rail-modes {
+    .scrubber {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-      width: 100%;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px;
     }
 
-    .rail-mode {
-      border: 1px solid transparent;
-      background: transparent;
+    .step-pill {
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--ink-3);
+      font: 12px var(--mono);
+      cursor: pointer;
+    }
+
+    .step-pill.on, .step-pill:hover {
+      border-color: var(--accent);
+      color: var(--ink);
+      background: var(--accent-soft);
+    }
+
+    .viz-narration {
+      padding: 10px 12px;
       border-radius: 8px;
-      padding: 7px 4px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      font: 12.5px/1.5 var(--sans);
+      color: var(--ink-2);
+    }
+
+    .viz-narration strong { color: var(--accent); font-family: var(--mono); }
+
+    .heap-svg {
+      width: 100%;
+      height: 170px;
+      border-radius: 9px;
+      background: #08080c;
+      border: 1px solid var(--line);
+    }
+
+    /* Data pane */
+    .cell-editor {
+      font: 12.5px/1.6 var(--mono);
+      padding: 12px;
+      border-radius: 9px;
+      background: #08080c;
+      border: 1px solid var(--line);
+      color: #ebdbb2;
+      white-space: pre-wrap;
+    }
+
+    /* Excel table */
+    .sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      font: 12.5px var(--mono);
+    }
+    .sheet-table th, .sheet-table td {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .sheet-table th { background: rgba(255, 255, 255, 0.03); color: var(--ink-3); font-weight: 500; }
+    .sheet-cell-btn {
+      width: 100%;
+      text-align: right;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .sheet-cell-btn:hover { background: var(--accent-soft); }
+
+    /* Circuit & Logic interactive controls */
+    .kmap-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .kmap-cell {
+      padding: 12px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      font: 600 15px var(--mono);
+      color: var(--ink-3);
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      color: var(--text-muted);
-      font: 500 10px/1.1 var(--font-mono);
-      transition: background-color 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
+      transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+    }
+    .kmap-cell small { font: 10px var(--mono); color: var(--ink-4); }
+    .kmap-cell.one {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--ink);
     }
 
-    .rail-mode:hover {
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .rail-mode[aria-selected="true"] {
-      color: var(--accent);
-      background: rgba(236, 106, 136, 0.12);
-      border-color: rgba(236, 106, 136, 0.35);
-    }
-
-    .rail-mode kbd {
-      font-size: 9px;
-      color: var(--text-faint);
-    }
-    .rail-mode[aria-selected="true"] kbd { color: var(--accent-copper); }
-
-    .statusline {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      background: #08080a;
-      border-top: 1px solid var(--border-subtle);
-      padding: 0 12px;
+    .circuit-switches {
       display: flex;
-      align-items: center;
-      gap: 14px;
-      font: 400 11.5px/1 var(--font-mono);
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-      overflow-x: auto;
-      white-space: nowrap;
-    }
-
-    .sl-pill {
-      color: var(--accent);
-      font-weight: 500;
-    }
-
-    .sl-right { margin-left: auto; display: flex; gap: 14px; }
-
-    /* Mode-specific stage visuals */
-    .code-view {
-      font: 400 12.5px/1.62 var(--font-mono);
-      color: var(--syn-fg);
-      margin: 0;
-    }
-
-    .code-line {
-      display: grid;
-      grid-template-columns: 28px 6px minmax(0, 1fr);
-      gap: 8px;
-      align-items: baseline;
-    }
-
-    .ln { color: var(--text-faint); text-align: right; user-select: none; }
-    .gut { width: 2px; height: 14px; border-radius: 1px; align-self: center; }
-    .gut.add { background: var(--ok); }
-    .gut.mod { background: var(--info); }
-
-    .kw { color: var(--syn-kw); }
-    .fn { color: var(--syn-fn); }
-    .str { color: var(--syn-str); }
-    .num { color: var(--syn-num); }
-    .cmt { color: var(--syn-cmt); }
-    .ty { color: var(--syn-type); }
-    .op { color: var(--syn-op); }
-
-    .term-mini {
-      margin-top: auto;
-      border-top: 1px solid var(--border-subtle);
-      padding-top: 10px;
-      font: 400 12px/1.5 var(--font-mono);
-      color: var(--text-muted);
-    }
-
-    .nb-cell {
-      border: 1px solid var(--border-subtle);
-      border-radius: 9px;
-      background: var(--bg-surface);
-      padding: 10px 12px;
-      display: grid;
-      gap: 8px;
-    }
-
-    .nb-cell.active { border-color: rgba(236, 106, 136, 0.4); }
-
-    .nb-meta {
-      display: flex;
-      justify-content: space-between;
-      font: 400 11px/1 var(--font-mono);
-      color: var(--text-faint);
-    }
-
-    .mini-table {
-      width: 100%;
-      border-collapse: collapse;
-      font: 400 12px/1.4 var(--font-mono);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .mini-table th, .mini-table td {
-      padding: 5px 8px;
-      border-bottom: 1px solid var(--border-subtle);
-      text-align: left;
-      white-space: nowrap;
-    }
-
-    .mini-table th { color: var(--text-muted); font-weight: 500; }
-
-    .sheet-bar {
-      padding: 6px 10px;
-      border-radius: 7px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      font: 400 12px/1 var(--font-mono);
-      color: var(--accent-copper);
-    }
-
-    .stage-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      border-radius: 10px;
-      border: 1px solid var(--border-subtle);
-      background: #0d0d11;
-    }
-
-    .showcase-hint {
-      margin-top: 10px;
-      display: flex;
+      gap: 10px;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font: 400 12.5px/1.4 var(--font-mono);
-      color: var(--text-faint);
     }
 
-    kbd.keycap {
-      display: inline-block;
-      padding: 1px 6px;
-      border-radius: 5px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-surface);
-      color: var(--text-body);
-      font-size: 11.5px;
-      line-height: 1.45;
-    }
-
-    /* ── Sections ───────────────────────────────────────────────────── */
-    section.band {
-      padding: 72px 0;
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    .section-head {
+    /* Bento Architecture Grid */
+    .bento {
       display: grid;
-      gap: 12px;
-      max-width: 66ch;
-      margin-bottom: 36px;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
     }
 
-    .section-head h2 {
-      font-family: var(--font-display);
-      font-weight: 500;
-      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
-      line-height: 1.08;
-      letter-spacing: -0.022em;
-      color: var(--text-primary);
+    .bento-card {
+      position: relative;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(360px 220px at var(--mx, 50%) var(--my, 0%), rgba(236, 106, 136, 0.11), transparent 70%),
+        var(--bg-surface);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+      transition: border-color 220ms ease, transform 280ms var(--ease);
     }
 
-    .section-head p { color: var(--text-muted); }
-
-    /* Modes Grid */
-    .modes-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
-    }
-
-    .card {
-      border-radius: 14px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-surface);
-      padding: 22px;
-      display: grid;
-      gap: 12px;
-      align-content: start;
-      transition: border-color 0.2s var(--ease), transform 0.2s var(--ease), background-color 0.2s var(--ease);
-    }
-
-    .card:hover {
-      border-color: var(--border-strong);
-      background: var(--bg-elevated);
+    .bento-card:hover {
+      border-color: var(--line-strong);
       transform: translateY(-2px);
     }
 
-    .card-top {
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+    .span-8 { grid-column: span 8; }
+
+    .bento-tag {
+      font: 500 11px var(--mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--copper);
+    }
+
+    .bento-card h3 {
+      font: 600 22px/1.2 var(--sans);
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .bento-card p {
+      font: 14.5px/1.6 var(--sans);
+      color: var(--ink-3);
+    }
+
+    .theme-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .theme-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      font: 12px var(--mono);
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .theme-pill.on, .theme-pill:hover {
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+    .theme-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    .theme-preview-bar {
+      margin-top: auto;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--preview-bg, #0b0b0e);
+      color: var(--preview-fg, #ebdbb2);
+      font: 12.5px var(--mono);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      transition: background-color 200ms ease, color 200ms ease;
     }
 
-    .card-title {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 17px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .card-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      border: 1px solid rgba(236, 106, 136, 0.25);
-      background: rgba(236, 106, 136, 0.08);
-      color: var(--accent);
-      display: grid;
-      place-items: center;
-      flex: none;
-    }
-
-    .card-icon svg { width: 17px; height: 17px; }
-
-    .card p {
-      font-size: 14.5px;
-      line-height: 1.55;
-      color: var(--text-muted);
-    }
-
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 2px;
-    }
-
-    .tag {
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: var(--bg-well);
-      border: 1px solid var(--border-subtle);
-      font: 400 11.5px/1.5 var(--font-mono);
-      color: var(--text-muted);
-    }
-
-    /* Workflows Bento */
-    .bento {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 16px;
-    }
-
-    .bento-wide { grid-column: span 1; }
-    .bento-full {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 24px;
-      align-items: center;
-    }
-
-    .cmd-strip {
-      border-radius: 10px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-well);
-      padding: 12px 14px;
-      font: 400 12.5px/1.6 var(--font-mono);
-      color: var(--text-body);
-      overflow-x: auto;
-    }
-
-    .cmd-strip .muted { color: var(--text-faint); }
-
-    /* Telemetry Strip */
-    .telemetry {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .stat {
-      border-radius: 14px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-surface);
-      padding: 20px;
-      display: grid;
-      gap: 6px;
-    }
-
-    .stat-val {
-      font-family: var(--font-display);
-      font-size: 2rem;
-      font-weight: 500;
-      line-height: 1.1;
-      color: var(--text-primary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .stat-label {
-      font: 500 12px/1.3 var(--font-mono);
-      color: var(--accent-copper);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .stat p {
-      font-size: 13.5px;
-      color: var(--text-muted);
-    }
-
-    /* Download Card */
-    .download-grid {
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 20px;
-      align-items: stretch;
-    }
-
-    .dl-card {
-      border-radius: 16px;
-      border: 1px solid rgba(236, 106, 136, 0.28);
-      background:
-        radial-gradient(480px 220px at 0% 0%, rgba(122, 15, 38, 0.26), transparent 65%),
-        var(--bg-surface);
-      padding: 28px;
-      display: grid;
-      gap: 16px;
-      align-content: space-between;
-    }
-
-    .dl-title {
-      font-family: var(--font-display);
-      font-size: clamp(1.55rem, 2.5vw, 2.05rem);
-      font-weight: 500;
-      line-height: 1.15;
-      color: var(--text-primary);
-    }
-
-    .dl-meta {
-      font: 400 13px/1.5 var(--font-mono);
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .dl-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .src-card {
-      border-radius: 16px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-surface);
-      padding: 28px;
-      display: grid;
-      gap: 14px;
-      align-content: start;
-    }
-
-    .codebox {
+    /* Download Monument */
+    .monument {
       position: relative;
-      border-radius: 10px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-well);
-      padding: 14px 16px;
-      font: 400 12.5px/1.65 var(--font-mono);
-      color: var(--syn-fg);
-      overflow-x: auto;
-    }
-
-    .copy-row {
+      border-radius: 26px;
+      border: 1px solid var(--line-strong);
+      background:
+        radial-gradient(640px 380px at 50% 0%, rgba(122, 15, 38, 0.42), transparent 72%),
+        linear-gradient(180deg, #121219 0%, #09090d 100%);
+      padding: clamp(40px, 6vw, 76px) clamp(24px, 5vw, 64px);
+      text-align: center;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      gap: 20px;
+      overflow: hidden;
     }
 
-    .copy-btn {
-      padding: 6px 11px;
-      font-size: 12px;
-      border-radius: 7px;
+    .monument h2 {
+      font: 600 clamp(2.1rem, 4.8vw, 4rem)/1.03 var(--sans);
+      letter-spacing: -0.035em;
+      color: var(--ink);
+      max-width: 18ch;
+    }
+
+    .monument h2 em {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+    }
+
+    .monument p {
+      max-width: 54ch;
+      color: var(--ink-3);
+      font: 15.5px/1.65 var(--sans);
+    }
+
+    .req-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      padding-top: 10px;
+      font: 12px var(--mono);
+      color: var(--ink-4);
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 700ms var(--ease), transform 700ms var(--ease);
+    }
+    .reveal.in {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     /* Footer */
     footer {
-      border-top: 1px solid var(--border-subtle);
-      padding: 36px 0 48px;
-      color: var(--text-muted);
-      font-size: 13.5px;
+      border-top: 1px solid var(--line);
+      padding: 36px 0 54px;
+      color: var(--ink-3);
+      font: 13px var(--sans);
     }
-
-    .foot-inner {
+    .foot-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
     }
-
     .foot-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 18px;
+      font: 12.5px var(--mono);
+    }
+    .foot-links a:hover { color: var(--ink); }
+
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
-    .foot-links a {
-      text-decoration: none;
-      color: var(--text-muted);
-    }
-
-    .foot-links a:hover { color: var(--text-primary); }
-
-    /* Responsive Breakpoints */
     @media (max-width: 980px) {
-      .window-body { grid-template-columns: minmax(0, 1fr); }
-      .pane-side, .pane-agent { display: none; }
-      .bento, .bento-full, .download-grid { grid-template-columns: minmax(0, 1fr); }
-      .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 44px; }
+      .orbital-stage { max-width: 400px; margin: 0 auto; }
+      .sec-head { grid-template-columns: 1fr; }
+      .pane-grid { grid-template-columns: 1fr; }
+      .span-7, .span-5, .span-4, .span-8 { grid-column: span 12; }
     }
 
     @media (max-width: 720px) {
       .nav-links { display: none; }
-      .hero { padding: 44px 0 36px; }
-      .window-shell {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto auto 28px;
-      }
-      .chrome-rail {
-        grid-row: 1;
-        grid-column: 1;
-        flex-direction: row;
-        border-left: 0;
-        border-bottom: 1px solid var(--border-subtle);
-        overflow-x: auto;
-        padding: 8px 10px;
-      }
-      .lights {
-        flex-direction: row;
-        padding-bottom: 0;
-        padding-right: 8px;
-        border-bottom: 0;
-        border-right: 1px solid var(--border-subtle);
-      }
-      .rail-modes { flex-direction: row; width: auto; }
-      .rail-mode { flex-direction: row; padding: 6px 9px; gap: 6px; }
-      .window-body { grid-row: 2; grid-column: 1; min-height: 320px; }
-      .statusline { grid-row: 3; }
-      .telemetry { grid-template-columns: minmax(0, 1fr); }
-      .dl-card, .src-card { padding: 20px; }
+      .hero-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wrap { width: calc(100% - 28px); }
     }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+      .reveal-hero { opacity: 1; transform: none; animation: none; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .ticker-track { animation: none; }
+      .pulse-dot { animation: none; }
     }
   </style>
 </head>
 <body>
-  <header class="nav-wrap">
-    <nav class="nav container" aria-label="Primary">
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  <div class="grid-backdrop" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="nav-shell">
+    <nav class="nav" aria-label="Primary">
       <a class="brand" href="#top">
-        <svg viewBox="0 0 512 512" aria-hidden="true">
-          <defs>
-            <linearGradient id="nav-tile" x1="0" y1="0" x2="0.35" y2="1">
-              <stop offset="0" stop-color="#7A0F26"/>
-              <stop offset="0.55" stop-color="#520A19"/>
-              <stop offset="1" stop-color="#2E050F"/>
-            </linearGradient>
-          </defs>
-          <rect width="512" height="512" rx="114" fill="url(#nav-tile)"/>
-          <g fill="none" stroke="#FFFFFF" stroke-width="15">
-            <ellipse cx="256" cy="256" rx="176" ry="62" transform="rotate(-30 256 256)"/>
-            <ellipse cx="256" cy="256" rx="176" ry="62" transform="rotate(30 256 256)"/>
-            <ellipse cx="256" cy="256" rx="176" ry="62" transform="rotate(90 256 256)"/>
-          </g>
-          <circle cx="256" cy="256" r="44" fill="#FFFFFF"/>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <ellipse cx="12" cy="12" rx="9" ry="3.3" transform="rotate(-30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="9" ry="3.3" transform="rotate(30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="9" ry="3.3" transform="rotate(90 12 12)"/>
+          <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
         </svg>
-        <span class="brand-name">Proton</span>
+        PROTON
       </a>
       <div class="nav-links">
-        <a href="#modes">Modes</a>
-        <a href="#workflows">Workflows</a>
+        <a href="#instruments">Instruments</a>
         <a href="#architecture">Architecture</a>
-        <a href="#download">Download</a>
-        <a href="status.html">Status &amp; Plan</a>
-        <a href="https://github.com/razeenwasif/Proton" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="/status">Status</a>
+        <a href="#download">Releases</a>
       </div>
-      <div class="nav-actions">
-        <a class="btn btn-primary" data-release-link href="https://github.com/razeenwasif/Proton/releases" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-          <span data-release-nav-label>Download</span>
-        </a>
+      <div class="nav-cta">
+        <a class="btn sm primary" href="https://github.com/razeenwasif/Proton/releases" target="_blank" rel="noopener noreferrer">Download macOS</a>
       </div>
     </nav>
-  </header>
+  </div>
 
-  <main id="top">
+  <main class="wrap" id="top">
     <section class="hero">
-      <div class="container">
-        <div class="hero-head">
-          <div class="hero-badge" id="release-pill">
-            <span class="dot" aria-hidden="true"></span>
-            <span id="release-pill-text">macOS · Apple Silicon · Native Rust + Tauri v2</span>
-          </div>
-          <h1>Six instruments.<br>One <em>modal</em> window.</h1>
-          <p class="hero-sub">
-            Proton brings a native code editor, GPU/TPU data notebooks, folder-backed spreadsheets, a digital logic simulator, a first-order proof workbench, and an exact B-rep CAD kernel under one shared Vim engine and AI agent.
-          </p>
-          <div class="hero-cta">
-            <a class="btn btn-primary btn-lg" id="hero-download-btn" data-release-link href="https://github.com/razeenwasif/Proton/releases" target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-              <span data-release-cta-label>Download on GitHub Releases</span>
-            </a>
-            <a class="btn btn-lg" href="https://github.com/razeenwasif/Proton" target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
-              <span>View Source</span>
-            </a>
-            <a class="btn btn-lg" href="#download">Build &amp; Checksums</a>
-          </div>
-          <div class="hero-meta">
-            <span>Rust headless core</span>
-            <span>·</span>
-            <span>Plain-text git-friendly documents</span>
-            <span>·</span>
-            <span>SSH remote server &amp; Dev Containers</span>
-          </div>
+      <div class="hero-copy">
+        <div class="eyebrow reveal-hero">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>RUST CORE · TAURI v2 · NATIVE CODE VISUALIZER</span>
         </div>
-
-        <div class="showcase-wrap">
-          <div class="window-shell" role="region" aria-label="Interactive Proton workspace preview">
-            <div class="window-body">
-              <aside class="pane-side" aria-label="Workspace sidebar">
-                <div class="pane-title">
-                  <span id="mock-project">PROTON</span>
-                  <span class="chip" id="mock-side-badge">master</span>
-                </div>
-                <div class="tree-list" id="mock-tree"></div>
-              </aside>
-
-              <div class="pane-stage">
-                <div class="stage-bar">
-                  <span class="stage-bar-path" id="mock-path">crates/proton-core/src/mode.rs</span>
-                  <span class="chip accent" id="mock-stage-pill">LSP ready</span>
-                </div>
-                <div class="stage-content" id="mock-stage"></div>
-              </div>
-
-              <aside class="pane-agent" aria-label="Proton Agent dock">
-                <div class="pane-title">
-                  <span>Agent</span>
-                  <span class="chip copper" id="mock-model">Claude · Codex</span>
-                </div>
-                <div class="agent-bubble" id="mock-prompt"></div>
-                <div class="agent-reply" id="mock-reply"></div>
-                <div class="agent-diff" id="mock-diff"></div>
-                <div class="agent-composer">
-                  <span id="mock-mention">@selection</span>
-                  <span>↩ Send</span>
-                </div>
-              </aside>
-            </div>
-
-            <div class="chrome-rail">
-              <div class="lights" aria-hidden="true">
-                <span class="r"></span><span class="y"></span><span class="g"></span>
-              </div>
-              <div class="rail-modes" role="tablist" aria-label="Proton modes">
-                <button class="rail-mode" role="tab" aria-selected="true" data-mode-tab="codex"><kbd>⌃1</kbd><span>Codex</span></button>
-                <button class="rail-mode" role="tab" aria-selected="false" data-mode-tab="data"><kbd>⌃2</kbd><span>Data</span></button>
-                <button class="rail-mode" role="tab" aria-selected="false" data-mode-tab="excel"><kbd>⌃3</kbd><span>Excel</span></button>
-                <button class="rail-mode" role="tab" aria-selected="false" data-mode-tab="circuit"><kbd>⌃4</kbd><span>Circuit</span></button>
-                <button class="rail-mode" role="tab" aria-selected="false" data-mode-tab="logic"><kbd>⌃5</kbd><span>Logic</span></button>
-                <button class="rail-mode" role="tab" aria-selected="false" data-mode-tab="cad"><kbd>⌃6</kbd><span>CAD</span></button>
-              </div>
-            </div>
-
-            <div class="statusline">
-              <span class="sl-pill" id="mock-vim">NORMAL</span>
-              <span id="mock-host">SSH: mini (Kagutsuchi)</span>
-              <span id="mock-status-mid">0 errors · 0 warnings</span>
-              <span class="sl-right" id="mock-status-right">UTF-8 · Ln 42, Col 18</span>
-            </div>
-          </div>
-          <div class="showcase-hint">
-            <span>Click the mode rail or press <kbd class="keycap">1</kbd>–<kbd class="keycap">6</kbd> to switch live instruments.</span>
-            <span>Every mode keeps its own project list on disk.</span>
-          </div>
+        <h1 class="reveal-hero d1">One modal surface for <em>every engineering instrument.</em></h1>
+        <p class="hero-sub reveal-hero d2">
+          Proton replaces six fragmented apps with one native Rust workbench for macOS: Vim code editing, live Code Visualizer, Jupyter notebooks on Google Colab GPU/TPU, spreadsheets, SPICE circuits, formal logic proofs, parametric CAD, and multi-agent AI.
+        </p>
+        <div class="hero-actions reveal-hero d3">
+          <a class="btn primary magnetic" href="https://github.com/razeenwasif/Proton/releases" target="_blank" rel="noopener noreferrer">
+            Download Latest Release
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a class="btn" href="#instruments">Inspect the 6 Modes</a>
+        </div>
+        <div class="hero-metrics reveal-hero d4">
+          <div class="metric"><strong>6 Modes</strong><span>Codex to CAD</span></div>
+          <div class="metric"><strong>1 Core</strong><span>Rust Event Bus</span></div>
+          <div class="metric"><strong>4 Agents</strong><span>Claude · Codex · Gemini · Baryon</span></div>
+          <div class="metric"><strong>0 Electron</strong><span>Native WebKit + GPU</span></div>
         </div>
       </div>
-    </section>
 
-    <section class="band" id="modes" aria-labelledby="modes-h">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Six real document modes</span>
-          <h2 id="modes-h">Every mode owns a real engine and plain files.</h2>
-          <p>Nothing is a wrapper around a browser toy. Each instrument runs its own Rust core, saves human-readable files in your folder, and shares Vim motions and agent tools.</p>
-        </div>
-        <div class="modes-grid">
-          <article class="card">
-            <div class="card-top">
-              <div class="card-title">
-                <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg></span>
-                Codex
-              </div>
-              <kbd class="keycap">⌃1</kbd>
-            </div>
-            <p>Rope-backed code editor with viewport-scoped Tree-sitter highlighting, LSP diagnostics &amp; rename, DAP debugging, git gutter, PTY terminal, and a live AST Code Visualizer.</p>
-            <div class="tags"><span class="tag">LSP + DAP</span><span class="tag">Telescope ⌘K</span><span class="tag">WASM plugins</span></div>
-          </article>
-
-          <article class="card">
-            <div class="card-top">
-              <div class="card-title">
-                <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg></span>
-                Data
-              </div>
-              <kbd class="keycap">⌃2</kbd>
-            </div>
-            <p>Modal Jupyter notebooks with inline DataFrame inspection, live cell execution on local venvs, attached Dev Containers, or Google Colab A100/H100/TPU runtimes, plus <code>@dataframe</code> cell diffs.</p>
-            <div class="tags"><span class="tag">.ipynb</span><span class="tag">Colab GPU/TPU</span><span class="tag">ZMQ / WebSocket</span></div>
-          </article>
-
-          <article class="card">
-            <div class="card-top">
-              <div class="card-title">
-                <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></span>
-                Excel
-              </div>
-              <kbd class="keycap">⌃3</kbd>
-            </div>
-            <p>Fast spreadsheet engine with 140+ formulas, native <code>.xlsx</code>/<code>.csv</code> round-tripping, git-diffable <code>.sheet</code> folders, charts, sorting, filters, find-and-replace, and one-click handoff to Data notebooks.</p>
-            <div class="tags"><span class="tag">.xlsx / .sheet</span><span class="tag">140+ functions</span><span class="tag">@sheet agent</span></div>
-          </article>
-
-          <article class="card">
-            <div class="card-top">
-              <div class="card-title">
-                <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z"/></svg></span>
-                Circuit
-              </div>
-              <kbd class="keycap">⌃4</kbd>
-            </div>
-            <p>Digital logic workspace inspired by Digital: draw gates, memories, and subcircuits; quick-run ~1 MHz simulations; run test tables and timing waveforms; derive K-maps &amp; export Verilog/VHDL/SVG.</p>
-            <div class="tags"><span class="tag">.circuit / .dig</span><span class="tag">K-maps + FSM</span><span class="tag">Verilog + VHDL</span></div>
-          </article>
-
-          <article class="card">
-            <div class="card-top">
-              <div class="card-title">
-                <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16M6 9h12M6 15h12"/></svg></span>
-                Logic
-              </div>
-              <kbd class="keycap">⌃5</kbd>
-            </div>
-            <p>Propositional calculator, first-order finite model finder, and formal proof checker across semantic tableaux, Fitch natural deduction, sequent calculus, and resolution.</p>
-            <div class="tags"><span class="tag">.logic / .l4f / .proof</span><span class="tag">Model finder</span><span class="tag">4 proof systems</span></div>
-          </article>
-
-          <article class="card">
-            <div class="card-top">
-              <div class="card-title">
-                <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg></span>
-                CAD
-              </div>
-              <kbd class="keycap">⌃6</kbd>
-            </div>
-            <p>Zero-crate parametric B-rep geometry kernel: constraint sketcher, booleans, fillets, assemblies with mates &amp; tube routing, blueprints, schematics, PCB routing, STEP, 3MF, and Gerbers.</p>
-            <div class="tags"><span class="tag">B-rep kernel</span><span class="tag">STEP / STL / DXF</span><span class="tag">PCB + Gerbers</span></div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="band" id="workflows" aria-labelledby="workflows-h">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Built for heavy local + remote work</span>
-          <h2 id="workflows-h">Native macOS glass on the surface. Compute anywhere underneath.</h2>
-          <p>Keep Apple Silicon responsiveness while routing shells, language servers, containers, SSH hosts, and cloud GPUs seamlessly through Proton's headless session bus.</p>
-        </div>
-        <div class="bento">
-          <article class="card bento-wide">
-            <div class="card-top">
-              <span class="chip accent">Remote-SSH</span>
-              <kbd class="keycap">⌘⇧O</kbd>
-            </div>
-            <h3>Zero-sync Remote-SSH workspaces</h3>
-            <p>Connect directly to another Mac or Linux workstation over <code>ssh -T</code>. Proton runs its core remotely via <code>proton-shell --remote-server</code>, browses home and repo folders, forwards container ports over ControlMaster tunnels, and keeps your local window fast.</p>
-            <div class="cmd-strip"><span class="muted">$</span> :ssh mini ~/Github/Applications/Proton<br><span class="muted">→</span> ControlMaster socket active · auto port-forwarding enabled</div>
-          </article>
-
-          <article class="card">
-            <div class="card-top">
-              <span class="chip ok">Colab GPU / TPU</span>
-              <kbd class="keycap">:colab</kbd>
-            </div>
-            <h3>Google Colab credits in Data mode</h3>
-            <p>Attach A100, L4, or TPU v5e/v6e runtimes directly to Data mode notebooks via Desktop OAuth 2.0 PKCE or one-click <code>gcloud</code> ADC token refresh—even when tunneling over Remote-SSH.</p>
-          </article>
-
-          <article class="card">
-            <div class="card-top">
-              <span class="chip copper">Dev Containers</span>
-              <kbd class="keycap">␣ku</kbd>
-            </div>
-            <h3>VS Code–compatible <code>devcontainer.json</code></h3>
-            <p>Auto-detects Graviton, Docker Desktop, Podman, and Nerdctl. Translates host/container paths transparently across terminals, LSP, DAP, formatters, and framed Jupyter ZMQ bridges.</p>
-          </article>
-
-          <article class="card">
-            <div class="card-top">
-              <span class="chip">macOS Full Screen</span>
-              <kbd class="keycap">⌃⌘F</kbd>
-            </div>
-            <h3>Notch-wrapping borderless macOS Space</h3>
-            <p>Fills the entire MacBook Liquid Retina display edge-to-edge around the camera housing, dynamically exposing <code>--notch-h</code> safe-area insets to panes, Telescope, and modals.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="band" id="architecture" aria-labelledby="arch-h">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Engineered in Rust + Vanilla JS</span>
-          <h2 id="arch-h">Thin Tauri shell. Strictly tested core.</h2>
-          <p>All editor state, rope text, document formats, Jupyter routing, and B-rep solids live in pure Rust crates cleanly decoupled from the WebKit view layer.</p>
-        </div>
-        <div class="telemetry">
-          <div class="stat">
-            <span class="stat-label">Core Engine</span>
-            <span class="stat-val">18 Crates</span>
-            <p>Modular workspace covering <code>proton-core</code>, <code>proton-text</code>, <code>proton-data</code>, <code>proton-cad</code>, <code>proton-circuit</code>, and <code>proton-logic</code>.</p>
-          </div>
-          <div class="stat">
-            <span class="stat-label">Desktop Shell</span>
-            <span class="stat-val">Tauri v2</span>
-            <p>Ordered event transport, native macOS NSPasteboard + NSWindow handling, zero Electron bloat.</p>
-          </div>
-          <div class="stat">
-            <span class="stat-label">File Formats</span>
-            <span class="stat-val">Plain Text</span>
-            <p><code>.sheet</code>, <code>.circuit</code>, <code>.part</code>, <code>.logic</code>, and <code>.ipynb</code> stay inspectable and clean in Git/Neutrino.</p>
-          </div>
-          <div class="stat">
-            <span class="stat-label">CI &amp; Contracts</span>
-            <span class="stat-val">ts-rs</span>
-            <p>TypeScript wire definitions generated straight from Rust enums (`Command`, `Event`, `ColabStatusView`).</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="band" id="download" aria-labelledby="download-h">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Get Proton</span>
-          <h2 id="download-h">Download from GitHub Releases or build from source.</h2>
-          <p>Prebuilt macOS application bundles and tagged binaries live on GitHub Releases, or compile locally from <code>master</code> in one Cargo invocation.</p>
-        </div>
-
-        <div class="download-grid">
-          <div class="dl-card">
-            <div>
-              <span class="eyebrow" style="margin-bottom: 10px;">GitHub Releases</span>
-              <h3 class="dl-title" id="release-heading">Proton for macOS</h3>
-              <p class="dl-meta" id="release-meta" style="margin-top: 8px;">
-                Latest macOS releases, release notes, and installers are hosted at <code>github.com/razeenwasif/Proton/releases</code>.
-              </p>
-            </div>
-            <div class="dl-actions">
-              <a class="btn btn-primary btn-lg" id="dl-primary-btn" data-release-link href="https://github.com/razeenwasif/Proton/releases" target="_blank" rel="noopener noreferrer">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-                <span data-release-cta-label>Open GitHub Releases</span>
-              </a>
-              <a class="btn btn-lg" href="https://github.com/razeenwasif/Proton/releases/latest" target="_blank" rel="noopener noreferrer">
-                <span>Latest Release Tag</span>
-              </a>
-              <a class="btn btn-lg" href="status.html">
-                <span>Status &amp; Plan</span>
-              </a>
-            </div>
-          </div>
-
-          <div class="src-card">
-            <div class="copy-row">
-              <span class="eyebrow">Build from source</span>
-              <button class="btn copy-btn" type="button" id="copy-build-btn" aria-label="Copy build command">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                <span id="copy-build-label">Copy</span>
-              </button>
-            </div>
-            <p style="font-size: 14px; color: var(--text-muted);">
-              Requires Rust, CMake (<code>brew install cmake</code> for tree-sitter + wasmtime), and Node 22.
-            </p>
-            <pre class="codebox" id="build-cmd">git clone --recurse-submodules https://github.com/razeenwasif/Proton.git
-cd Proton
-cargo run -p proton-shell</pre>
-            <p style="font-size: 13px; color: var(--text-faint);">
-              To package <code>Proton.app</code>: run <code>npx @tauri-apps/cli build --bundles app</code> inside <code>crates/proton-shell</code>.
-            </p>
-          </div>
+      <div class="orbital-stage reveal-hero d2" id="orbital-stage" aria-label="Interactive proton orbital simulation">
+        <canvas id="orbital-canvas"></canvas>
+        <div class="orbital-overlay">
+          <span>CORE // <strong>proton-core</strong></span>
+          <span id="orbital-coords">r = 1.000 · θ = 0.00 rad</span>
         </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="container foot-inner">
-      <div class="brand">
-        <svg viewBox="0 0 512 512" aria-hidden="true" style="width: 22px; height: 22px;">
-          <rect width="512" height="512" rx="114" fill="#520A19"/>
-          <g fill="none" stroke="#FFFFFF" stroke-width="18">
-            <ellipse cx="256" cy="256" rx="176" ry="62" transform="rotate(-30 256 256)"/>
-            <ellipse cx="256" cy="256" rx="176" ry="62" transform="rotate(30 256 256)"/>
-            <ellipse cx="256" cy="256" rx="176" ry="62" transform="rotate(90 256 256)"/>
-          </g>
-          <circle cx="256" cy="256" r="44" fill="#FFFFFF"/>
-        </svg>
-        <span style="font-weight: 600; color: var(--text-primary);">Proton</span>
-        <span style="color: var(--text-faint); font-size: 12.5px; margin-left: 6px;">· Antigravity Obsidian</span>
+  <div class="ticker-wrap" aria-hidden="true">
+    <div class="ticker-track">
+      <span><b>01</b> Rust Core + LSP</span>
+      <span><b>02</b> Vim Modal Engine</span>
+      <span><b>03</b> Native Code Visualizer</span>
+      <span><b>04</b> Google Colab GPU / TPU</span>
+      <span><b>05</b> Remote-SSH Over NDJSON</span>
+      <span><b>06</b> Dev Containers · Graviton · Docker</span>
+      <span><b>07</b> SPICE &amp; Parametric CAD</span>
+      <span><b>08</b> 7 Obsidian &amp; Dark Themes</span>
+      <span><b>01</b> Rust Core + LSP</span>
+      <span><b>02</b> Vim Modal Engine</span>
+      <span><b>03</b> Native Code Visualizer</span>
+      <span><b>04</b> Google Colab GPU / TPU</span>
+      <span><b>05</b> Remote-SSH Over NDJSON</span>
+      <span><b>06</b> Dev Containers · Graviton · Docker</span>
+      <span><b>07</b> SPICE &amp; Parametric CAD</span>
+      <span><b>08</b> 7 Obsidian &amp; Dark Themes</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="band" id="instruments">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-kicker">Interactive Workbench Preview</div>
+          <h2 class="sec-title">Six precision modes, <em>clickable right here.</em></h2>
+        </div>
+        <p class="sec-desc">Switch between all six instruments inside the Proton shell frame. Scrub live execution memory in Codex, run a Colab TPU cell in Data, edit Excel formulas, toggle SPICE inputs, minimize Karnaugh maps, or rotate parametric CAD projections.</p>
       </div>
+
+      <div class="stage-window reveal" id="stage-window">
+        <div class="win-bar">
+          <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="mode-tabs" role="tablist" aria-label="Proton Modes">
+            <button class="mode-tab on" role="tab" aria-selected="true" type="button" data-stage-tab="codex"><kbd>⌃1</kbd> Codex + Viz</button>
+            <button class="mode-tab" role="tab" aria-selected="false" type="button" data-stage-tab="data"><kbd>⌃2</kbd> Data</button>
+            <button class="mode-tab" role="tab" aria-selected="false" type="button" data-stage-tab="sheet"><kbd>⌃3</kbd> Excel</button>
+            <button class="mode-tab" role="tab" aria-selected="false" type="button" data-stage-tab="circuit"><kbd>⌃4</kbd> Circuit</button>
+            <button class="mode-tab" role="tab" aria-selected="false" type="button" data-stage-tab="logic"><kbd>⌃5</kbd> Logic</button>
+            <button class="mode-tab" role="tab" aria-selected="false" type="button" data-stage-tab="cad"><kbd>⌃6</kbd> CAD</button>
+          </div>
+          <div class="win-hint">␣ leader · ⌘K telescope</div>
+        </div>
+
+        <div class="stage-panes">
+          <!-- Codex + Visualizer -->
+          <div class="stage-pane on" data-stage-pane="codex">
+            <div class="pane-grid">
+              <div class="panel-box">
+                <div class="panel-top">
+                  <span>reverse_list.c · Buffer 1</span>
+                  <span class="badge rose">Native Code Visualizer</span>
+                </div>
+                <div class="code-lines" id="viz-code"></div>
+                <div class="scrubber" aria-label="Execution step controls">
+                  <button class="step-pill on" type="button" data-viz-step="0">Step 1</button>
+                  <button class="step-pill" type="button" data-viz-step="1">Step 2</button>
+                  <button class="step-pill" type="button" data-viz-step="2">Step 3</button>
+                  <button class="step-pill" type="button" data-viz-step="3">Step 4</button>
+                  <button class="step-pill" type="button" data-viz-step="4">Step 5</button>
+                </div>
+              </div>
+              <div class="panel-box">
+                <div class="panel-top">
+                  <span>Heap Graph &amp; Physical Layout</span>
+                  <span id="viz-step-label">step 1 / 5</span>
+                </div>
+                <svg class="heap-svg" id="viz-heap-svg" viewBox="0 0 420 150" role="img" aria-label="Heap linked list visualization"></svg>
+                <div class="viz-narration" id="viz-narration"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Data + Colab -->
+          <div class="stage-pane" data-stage-pane="data">
+            <div class="pane-grid">
+              <div class="panel-box">
+                <div class="panel-top">
+                  <span>train_vit.ipynb · Cell [4]</span>
+                  <span class="badge">Colab TPU v5e-1</span>
+                </div>
+                <div class="cell-editor">import jax, optax
+state = train_step(params, batch)
+print(f"loss={state.loss:.4f} acc={state.acc:.2%}")</div>
+                <div class="scrubber">
+                  <button class="btn sm primary" type="button" id="run-colab-cell">Run Cell ▶</button>
+                  <span class="win-hint" id="colab-cell-status">Ready on colab-tpu-v5e</span>
+                </div>
+              </div>
+              <div class="panel-box">
+                <div class="panel-top">
+                  <span>Training Convergence</span>
+                  <span id="colab-epoch-metric">epoch 01 · loss 0.412</span>
+                </div>
+                <svg class="heap-svg" id="colab-chart-svg" viewBox="0 0 420 150" role="img" aria-label="Training loss chart"></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Excel -->
+          <div class="stage-pane" data-stage-pane="sheet">
+            <div class="pane-grid">
+              <div class="panel-box">
+                <div class="panel-top">
+                  <span>telemetry.xlsx · Sheet1</span>
+                  <span class="badge rose">Live Formula Engine</span>
+                </div>
+                <table class="sheet-table">
+                  <thead>
+                    <tr><th></th><th>A (Stage)</th><th>B (Latency ms)</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th>1</th><td>Parse AST</td><td><button class="sheet-cell-btn" type="button" data-sheet-idx="0">1.4</button></td></tr>
+                    <tr><th>2</th><td>Vim Motion</td><td><button class="sheet-cell-btn" type="button" data-sheet-idx="1">0.3</button></td></tr>
+                    <tr><th>3</th><td>GPU Glyph</td><td><button class="sheet-cell-btn" type="button" data-sheet-idx="2">0.9</button></td></tr>
+                    <tr><th>4</th><td>=SUM(B1:B3)</td><td style="text-align:right;color:var(--accent)" id="sheet-sum">2.6</td></tr>
+                  </tbody>
+                </table>
+                <div class="viz-narration">Click any cell value above to increment &amp; recalculate <strong>=SUM(B1:B3)</strong> and <strong>=AVERAGE(B1:B3)</strong> live.</div>
+              </div>
+              <div class="panel-box">
+                <div class="panel-top">
+                  <span>Formula Readout</span>
+                  <span id="sheet-avg">avg = 0.87 ms</span>
+                </div>
+                <svg class="heap-svg" id="sheet-chart-svg" viewBox="0 0 420 150" role="img" aria-label="Spreadsheet bar chart"></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Circuit -->
+          <div class="stage-pane" data-stage-pane="circuit">
+            <div class="pane-grid">
+              <div class="panel-box">
+                <div class="panel-top">
+                  <span>cmos_nand_probe.cir</span>
+                  <span class="badge rose" id="circuit-out-badge">VOUT = 0.02V (LOW)</span>
+                </div>
+                <div class="circuit-switches">
+                  <button class="step-pill on" type="button" id="sig-a">VIN_A = 1 (3.3V)</button>
+                  <button class="step-pill on" type="button" id="sig-b">VIN_B = 1 (3.3V)</button>
+                </div>
+                <div class="viz-narration" id="circuit-readout">NAND gate driven with A=1, B=1 → pull-down network conducts → output node settles at 0.02V (LOW). Toggle either input switch.</div>
+              </div>
+              <div class="panel-box">
+                <div class="panel-top">
+                  <span>Oscilloscope Probe CH1</span>
+                  <span id="circuit-logic-state">Q = !(A &amp; B)</span>
+                </div>
+                <svg class="heap-svg" id="circuit-svg" viewBox="0 0 420 150" role="img" aria-label="NAND oscilloscope probe"></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Logic -->
+          <div class="stage-pane" data-stage-pane="logic">
+            <div class="pane-grid">
+              <div class="panel-box">
+                <div class="panel-top">
+                  <span>3-Var Karnaugh Map · f(A, B, C)</span>
+                  <span class="badge rose">Click cells to toggle</span>
+                </div>
+                <div class="kmap-grid" id="kmap-grid"></div>
+              </div>
+              <div class="panel-box">
+                <div class="panel-top">
+                  <span>Minimized Boolean SOP</span>
+                  <span>Quine-McCluskey</span>
+                </div>
+                <div class="viz-narration" style="font-family:var(--mono);font-size:15px" id="kmap-expr">f(A,B,C) = A'B + AC'</div>
+                <div class="viz-narration">Proton’s Logic mode pairs truth tables, Karnaugh maps, SAT solvers, and Fitch-style natural deduction proofs with direct export to Circuit mode.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CAD -->
+          <div class="stage-pane" data-stage-pane="cad">
+            <div class="pane-grid">
+              <div class="panel-box">
+                <div class="panel-top">
+                  <span>gimbal_bracket.pcad</span>
+                  <span class="badge">Parametric B-Rep</span>
+                </div>
+                <div class="cell-editor">sketch base on XY:
+  rect 64mm x 42mm
+  fillet r = 6mm
+extrude base by 12mm
+bore center d = 18.0mm</div>
+                <div class="scrubber">
+                  <button class="step-pill on" type="button" data-cad-view="iso">Isometric</button>
+                  <button class="step-pill" type="button" data-cad-view="front">Front</button>
+                  <button class="step-pill" type="button" data-cad-view="top">Top</button>
+                  <button class="step-pill" type="button" data-cad-view="section">Section</button>
+                </div>
+              </div>
+              <div class="panel-box">
+                <div class="panel-top">
+                  <span>Viewport Projection</span>
+                  <span id="cad-view-label">ISO · Ø18.00 mm</span>
+                </div>
+                <svg class="heap-svg" id="cad-svg" viewBox="0 0 420 150" role="img" aria-label="Parametric CAD wireframe viewport"></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="architecture">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-kicker">Architecture &amp; Experience</div>
+          <h2 class="sec-title">Engineered like a <em>lab instrument</em>, not a browser tab.</h2>
+        </div>
+        <p class="sec-desc">Every pane talks to one Rust process over deterministic JSON events. Your themes, keyboard modal state, LSP diagnostics, AI edits, and containers stay coherent everywhere.</p>
+      </div>
+
+      <div class="bento">
+        <article class="bento-card span-7 reveal">
+          <div class="bento-tag">01 · Guided Initial Setup &amp; Live Palettes</div>
+          <h3>Seven obsidian themes, synced from launch to terminal.</h3>
+          <p>Proton’s new First-Launch Initial Setup wizard lets new users preview all 7 built-in palettes, adjust macOS glass translucency, configure Claude/Codex/Gemini/Antigravity, and jump straight into any workspace mode. Click a swatch below:</p>
+          <div class="theme-pills" id="bento-themes">
+            <button class="theme-pill on" type="button" data-bento-theme="antigravity-obsidian" data-bg="#0b0b0e" data-fg="#ec6a88"><span class="theme-dot" style="background:#ec6a88"></span>Antigravity Obsidian</button>
+            <button class="theme-pill" type="button" data-bento-theme="aura-dark" data-bg="#15141b" data-fg="#a277ff"><span class="theme-dot" style="background:#a277ff"></span>Aura Dark</button>
+            <button class="theme-pill" type="button" data-bento-theme="tokyo-night" data-bg="#16161e" data-fg="#7aa2f7"><span class="theme-dot" style="background:#7aa2f7"></span>Tokyo Night</button>
+            <button class="theme-pill" type="button" data-bento-theme="catppuccin" data-bg="#1e1e2e" data-fg="#cba6f7"><span class="theme-dot" style="background:#cba6f7"></span>Catppuccin</button>
+            <button class="theme-pill" type="button" data-bento-theme="nord" data-bg="#2e3440" data-fg="#88c0d0"><span class="theme-dot" style="background:#88c0d0"></span>Nord</button>
+            <button class="theme-pill" type="button" data-bento-theme="gruvbox-dark" data-bg="#282828" data-fg="#fabd2f"><span class="theme-dot" style="background:#fabd2f"></span>Gruvbox</button>
+          </div>
+          <div class="theme-preview-bar" id="theme-preview-bar">
+            <span id="theme-preview-label">theme = "antigravity-obsidian"</span>
+            <span>NORMAL · UTF-8 · Ln 42</span>
+          </div>
+        </article>
+
+        <article class="bento-card span-5 reveal">
+          <div class="bento-tag">02 · Multi-Agent Core</div>
+          <h3>Claude, Codex, Gemini &amp; Baryon.</h3>
+          <p>Review staged inline diffs inside Codex, cite pages from local Markdown/PDF libraries, undo any agent file edit in one click, and run directly on your existing CLI credentials.</p>
+          <div class="req-strip" style="justify-content:flex-start;padding-top:auto">
+            <span>✓ Diff Review</span>
+            <span>✓ Obsidian Citations</span>
+            <span>✓ One-Click Undo</span>
+          </div>
+        </article>
+
+        <article class="bento-card span-5 reveal">
+          <div class="bento-tag">03 · Cloud, SSH &amp; Containers</div>
+          <h3>Local precision on remote silicon.</h3>
+          <p>Attach directly to Remote-SSH hosts over multiplexed NDJSON, route terminals &amp; LSPs into Dev Containers (Docker, Graviton, Podman, nerdctl), or train cells on Google Colab A100 &amp; TPU v5e runtimes.</p>
+        </article>
+
+        <article class="bento-card span-7 reveal">
+          <div class="bento-tag">04 · Native macOS Craft</div>
+          <h3>Notch-aware full screen. GPU text &amp; vibrancy glass.</h3>
+          <p>Built on Tauri v2 with macOS vibrancy, safe-area inset detection around the notch, GPU-accelerated terminal rendering, and strict deterministic command ordering across UI and Rust threads.</p>
+          <div class="req-strip" style="justify-content:flex-start;padding-top:auto">
+            <span>proton-core</span>
+            <span>proton-agent</span>
+            <span>proton-trace</span>
+            <span>proton-shell</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="download" style="padding-top:20px">
+      <div class="monument reveal">
+        <div class="eyebrow">Open Engineering Workbench</div>
+        <h2>Ready for <em>daily drive</em> on macOS.</h2>
+        <p>Download signed macOS builds from GitHub Releases, inspect live module progress on the interactive status page, or build directly from source.</p>
+        <div class="hero-actions" style="justify-content:center">
+          <a class="btn primary magnetic" href="https://github.com/razeenwasif/Proton/releases" target="_blank" rel="noopener noreferrer">Download on GitHub Releases ↗</a>
+          <a class="btn" href="/status">View Status &amp; Roadmap</a>
+          <a class="btn" href="https://github.com/razeenwasif/Proton" target="_blank" rel="noopener noreferrer">Source Repo</a>
+        </div>
+        <div class="req-strip">
+          <span>macOS 14+ (Apple Silicon)</span>
+          <span>·</span>
+          <span>Rust + Tauri v2</span>
+          <span>·</span>
+          <span>First-Launch Setup Included</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="wrap foot-row">
+      <div class="brand">PROTON · Precision Modal Workbench</div>
       <div class="foot-links">
-        <a href="https://github.com/razeenwasif/Proton/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
-        <a href="https://github.com/razeenwasif/Proton" target="_blank" rel="noopener noreferrer">Repository</a>
-        <a href="status.html">Status &amp; Plan</a>
-        <a href="https://github.com/razeenwasif/Proton/blob/master/README.md" target="_blank" rel="noopener noreferrer">README</a>
+        <a href="https://github.com/razeenwasif/Proton/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="/status">Status</a>
+        <a href="https://github.com/razeenwasif/Proton" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>
   </footer>
 
   <script>
-    (function () {
-      "use strict";
+    (() => {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      var MODES = {
-        codex: {
-          project: "PROTON",
-          sideBadge: "master",
-          path: "crates/proton-core/src/mode.rs",
-          stagePill: "rust-analyzer ready",
-          vim: "NORMAL",
-          host: "SSH: mini (Kagutsuchi)",
-          mid: "0 errors · 0 warnings",
-          right: "UTF-8 · Ln 42, Col 18",
-          model: "Claude · Argon",
-          prompt: "@selection Add ModeId::from_index guard and verify ⌃1..⌃6 mapping.",
-          reply: "Verified ModeId::ALL aligns 1-indexed keys with workspace dispatch and checked-in TypeScript bindings.",
-          diff: "<div class='diff-del'>- pub const ALL: [ModeId; 7] = ...</div><div class='diff-add'>+ pub const ALL: [ModeId; 6] = [Codex, Data, Sheet, Circuit, Logic, Cad];</div>",
-          mention: "@selection",
-          tree: [
-            { text: "▾ crates/", cls: "" },
-            { text: "▾ proton-core/src/", cls: "indent" },
-            { text: "mode.rs", cls: "indent2 active" },
-            { text: "workspace.rs", cls: "indent2" },
-            { text: "vim.rs", cls: "indent2" },
-            { text: "▾ proton-shell/src/", cls: "indent" },
-            { text: "remote_client.rs", cls: "indent2" },
-            { text: "main.rs", cls: "indent2" }
-          ],
-          stage:
-            "<div class='code-view'>" +
-              "<div class='code-line'><span class='ln'>38</span><span class='gut'></span><span><span class='kw'>impl</span> <span class='ty'>ModeId</span> {</span></div>" +
-              "<div class='code-line'><span class='ln'>39</span><span class='gut add'></span><span>  <span class='kw'>pub const</span> ALL: [<span class='ty'>ModeId</span>; <span class='num'>6</span>] = [</span></div>" +
-              "<div class='code-line'><span class='ln'>40</span><span class='gut add'></span><span>    <span class='ty'>ModeId</span>::Codex, <span class='ty'>ModeId</span>::Data, <span class='ty'>ModeId</span>::Sheet,</span></div>" +
-              "<div class='code-line'><span class='ln'>41</span><span class='gut add'></span><span>    <span class='ty'>ModeId</span>::Circuit, <span class='ty'>ModeId</span>::Logic, <span class='ty'>ModeId</span>::Cad,</span></div>" +
-              "<div class='code-line'><span class='ln'>42</span><span class='gut'></span><span>  ];</span></div>" +
-              "<div class='code-line'><span class='ln'>43</span><span class='gut mod'></span><span>  <span class='kw'>pub fn</span> <span class='fn'>from_index</span>(n: <span class='ty'>usize</span>) -&gt; <span class='ty'>Option</span>&lt;<span class='ty'>Self</span>&gt; {</span></div>" +
-              "<div class='code-line'><span class='ln'>44</span><span class='gut'></span><span>    <span class='ty'>ModeId</span>::ALL.get(n.checked_sub(<span class='num'>1</span>)?).copied()</span></div>" +
-              "<div class='code-line'><span class='ln'>45</span><span class='gut'></span><span>  }</span></div>" +
-              "<div class='code-line'><span class='ln'>46</span><span class='gut'></span><span>}</span></div>" +
-            "</div>" +
-            "<div class='term-mini'>$ cargo test --locked -p proton-shell<br><span style='color:var(--ok)'>test result: ok.</span> 26 passed; 0 failed</div>"
+      /* Scroll progress hairline */
+      const progressBar = document.getElementById("scroll-progress");
+      const updateProgress = () => {
+        const doc = document.documentElement;
+        const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+        if (progressBar) progressBar.style.transform = `scaleX(${Math.min(1, window.scrollY / max)})`;
+      };
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      updateProgress();
+
+      /* IntersectionObserver reveals */
+      const revealEls = [...document.querySelectorAll(".reveal")];
+      if (!reducedMotion && "IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in");
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.14 });
+        revealEls.forEach((el) => io.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add("in"));
+      }
+
+      /* Pointer glow on bento cards */
+      if (!reducedMotion) {
+        document.querySelectorAll(".bento-card").forEach((card) => {
+          card.addEventListener("pointermove", (e) => {
+            const r = card.getBoundingClientRect();
+            card.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+            card.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+          });
+        });
+
+        /* Subtle magnetic buttons */
+        document.querySelectorAll(".magnetic").forEach((btn) => {
+          btn.addEventListener("pointermove", (e) => {
+            const r = btn.getBoundingClientRect();
+            const dx = (e.clientX - r.left - r.width / 2) * 0.14;
+            const dy = (e.clientY - r.top - r.height / 2) * 0.22;
+            btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+          });
+          btn.addEventListener("pointerleave", () => {
+            btn.style.transform = "";
+          });
+        });
+      }
+
+      /* Hero Orbital Canvas */
+      const canvas = document.getElementById("orbital-canvas");
+      const stage = document.getElementById("orbital-stage");
+      const coords = document.getElementById("orbital-coords");
+      if (canvas instanceof HTMLCanvasElement && stage) {
+        const ctx = canvas.getContext("2d");
+        let pointerX = 0;
+        let pointerY = 0;
+        let t = 0;
+
+        stage.addEventListener("pointermove", (e) => {
+          const r = stage.getBoundingClientRect();
+          pointerX = ((e.clientX - r.left) / r.width - 0.5) * 2;
+          pointerY = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        });
+        stage.addEventListener("pointerleave", () => {
+          pointerX = 0;
+          pointerY = 0;
+        });
+
+        const drawOrbital = () => {
+          if (!ctx) return;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = stage.clientWidth;
+          const h = stage.clientHeight;
+          if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+          }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          const cx = w / 2 + pointerX * 16;
+          const cy = h / 2 + pointerY * 16;
+          const R = Math.min(w, h) * 0.34;
+
+          /* Subtle outer measurement ring */
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R * 1.16, 0, Math.PI * 2);
+          ctx.stroke();
+
+          /* Three tilted electron orbitals */
+          const angles = [-Math.PI / 6, Math.PI / 6, Math.PI / 2];
+          angles.forEach((tilt, idx) => {
+            const rot = tilt + pointerX * 0.08 * (idx - 1);
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rot);
+            ctx.strokeStyle = idx === 0 ? "rgba(236, 106, 136, 0.55)" : "rgba(255, 255, 255, 0.22)";
+            ctx.lineWidth = idx === 0 ? 1.5 : 1.15;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, R, R * 0.36, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            /* Orbiting electron node */
+            const phase = t * (0.9 + idx * 0.25) + idx * 2.1;
+            const ex = Math.cos(phase) * R;
+            const ey = Math.sin(phase) * R * 0.36;
+            ctx.fillStyle = idx === 0 ? "#ec6a88" : idx === 1 ? "#e2a07f" : "#f3f1ed";
+            ctx.beginPath();
+            ctx.arc(ex, ey, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          });
+
+          /* Central glowing proton core */
+          const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, 52);
+          glow.addColorStop(0, "rgba(236, 106, 136, 0.85)");
+          glow.addColorStop(0.45, "rgba(122, 15, 38, 0.45)");
+          glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 52, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#f3f1ed";
+          ctx.beginPath();
+          ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (coords) {
+            const theta = (t % (Math.PI * 2)).toFixed(2);
+            coords.textContent = `r = ${(1 + Math.hypot(pointerX, pointerY) * 0.08).toFixed(3)} · θ = ${theta} rad`;
+          }
+        };
+
+        const tick = () => {
+          drawOrbital();
+          if (!reducedMotion) {
+            t += 0.016;
+            requestAnimationFrame(tick);
+          }
+        };
+        tick();
+      }
+
+      /* 6-Instrument Tab Switcher */
+      const tabs = [...document.querySelectorAll("[data-stage-tab]")];
+      const panes = [...document.querySelectorAll("[data-stage-pane]")];
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const id = tab.getAttribute("data-stage-tab");
+          tabs.forEach((t) => {
+            const on = t === tab;
+            t.classList.toggle("on", on);
+            t.setAttribute("aria-selected", String(on));
+          });
+          panes.forEach((p) => {
+            p.classList.toggle("on", p.getAttribute("data-stage-pane") === id);
+          });
+        });
+      });
+
+      /* 1. Codex + Code Visualizer demo */
+      const vizSource = [
+        "Node* reverse(Node *head) {",
+        "  Node *prev = NULL, *cur = head;",
+        "  while (cur != NULL) {",
+        "    Node *next = cur->next;",
+        "    cur->next = prev; prev = cur;",
+        "    cur = next;",
+        "  }",
+        "  return prev;",
+        "}",
+      ];
+      const vizStates = [
+        {
+          line: 1,
+          note: "<strong>prev = NULL</strong>, <strong>cur = 0x104</strong> — cursor starts at list head.",
+          links: ["cur → 0x104", "0x104 (10) → 0x108 (20) → NULL"],
+          reversed: false,
         },
-        data: {
-          project: "EXPERIMENTS",
-          sideBadge: "TPU v5e-1",
-          path: "notebooks/tpu_scaling_eval.ipynb",
-          stagePill: "Colab · TPU v5e-1 (420.5 CCU)",
-          vim: "NORMAL",
-          host: "Local · Colab Proxy",
-          mid: "Kernel idle · JAX 0.5",
-          right: "Cell 2/4 · 0.42s",
-          model: "Agent · Colab",
-          prompt: "@dataframe Plot throughput per core and add a warmup step before benchmarking.",
-          reply: "Added jax.block_until_ready() warmup in cell 2 and summarized device utilization by batch size.",
-          diff: "<div class='diff-del'>- out = train_step(state, batch)</div><div class='diff-add'>+ out = jax.block_until_ready(train_step(state, batch))</div>",
-          mention: "@dataframe",
-          tree: [
-            { text: "▾ notebooks/", cls: "" },
-            { text: "tpu_scaling_eval.ipynb", cls: "indent active" },
-            { text: "ablation_sweep.ipynb", cls: "indent" },
-            { text: "▾ checkpoints/", cls: "" },
-            { text: "step_24000.msgpack", cls: "indent" },
-            { text: "eval_metrics.parquet", cls: "indent" }
-          ],
-          stage:
-            "<div class='nb-cell'>" +
-              "<div class='nb-meta'><span>In [1] · Python</span><span>0.18s</span></div>" +
-              "<div class='code-view'><span class='kw'>import</span> jax, pandas <span class='kw'>as</span> pd<br>df = run_benchmark(devices=jax.devices())</div>" +
-            "</div>" +
-            "<div class='nb-cell active'>" +
-              "<div class='nb-meta'><span>Out [1] · DataFrame</span><span>4 rows × 3 cols</span></div>" +
-              "<table class='mini-table'><thead><tr><th>accelerator</th><th>tokens/s</th><th>hbm_gb</th></tr></thead>" +
-              "<tbody><tr><td>TPU v5e-1</td><td>48,920</td><td>14.2</td></tr>" +
-              "<tr><td>A100 40GB</td><td>31,400</td><td>28.6</td></tr>" +
-              "<tr><td>L4 24GB</td><td>12,840</td><td>18.1</td></tr></tbody></table>" +
-            "</div>"
+        {
+          line: 3,
+          note: "Save forward link: <strong>next = 0x108</strong> before mutating <code>cur->next</code>.",
+          links: ["prev = NULL", "cur = 0x104", "next = 0x108"],
+          reversed: false,
         },
-        excel: {
-          project: "FINANCE",
-          sideBadge: ".sheet",
-          path: "bom_formd_t1.sheet/parts.tsv",
-          stagePill: "140+ formulas",
-          vim: "CELL",
-          host: "Local",
-          mid: "Saved · ⌘S ready",
-          right: "B8 =SUM(B2:B7)",
-          model: "Agent · Sheet",
-          prompt: "@sheet Sort components by landed AUD cost descending and chart totals.",
-          reply: "Sorted parts descending by column C and added a category breakdown chart beside the BOM.",
-          diff: "<div class='diff-add'>+ B8: =SUM(B2:B7) → $1,842.00</div><div class='diff-add'>+ C8: =B8*1.10 → $2,026.20</div>",
-          mention: "@sheet",
-          tree: [
-            { text: "▾ bom_formd_t1.sheet/", cls: "" },
-            { text: "parts.tsv", cls: "indent active" },
-            { text: "radiator_loop.tsv", cls: "indent" },
-            { text: "charts.json", cls: "indent" },
-            { text: "styles.json", cls: "indent" }
-          ],
-          stage:
-            "<div class='sheet-bar'>fx  =SUM(B2:B7) * (1 + $E$1)</div>" +
-            "<table class='mini-table'><thead><tr><th></th><th>A · Part</th><th>B · Unit (USD)</th><th>C · Qty</th><th>D · Total</th></tr></thead>" +
-            "<tbody>" +
-              "<tr><td>1</td><td>FormD T1 v2.1 Titanium</td><td>265.00</td><td>1</td><td>265.00</td></tr>" +
-              "<tr><td>2</td><td>Modultra LOBO Block</td><td>139.00</td><td>1</td><td>139.00</td></tr>" +
-              "<tr><td>3</td><td>EK-Quantum TX240 Rad</td><td>84.50</td><td>1</td><td>84.50</td></tr>" +
-              "<tr><td>4</td><td>Noctua NF-A12x15 Chromax</td><td>24.90</td><td>2</td><td>49.80</td></tr>" +
-              "<tr><td>5</td><td style='color:var(--accent-copper)'>Subtotal</td><td></td><td>5</td><td style='color:var(--ok)'>538.30</td></tr>" +
-            "</tbody></table>"
+        {
+          line: 4,
+          note: "Pointer flip: <strong>0x104->next = NULL</strong>; <code>prev</code> advances to <code>0x104</code>.",
+          links: ["NULL ← 0x104 (10)", "next = 0x108 (20)"],
+          reversed: true,
         },
-        circuit: {
-          project: "CPU-16",
-          sideBadge: ".circuit",
-          path: "alu_carry_lookahead.circuit",
-          stagePill: "79 / 79 tables pass",
-          vim: "SIM 1.0 MHz",
-          host: "Local",
-          mid: "0 oscillations",
-          right: "Tick 1,024 · Verilog ready",
-          model: "Agent · Circuit",
-          prompt: "@circuit Derive minimal SOP from the carry-out truth table.",
-          reply: "Synthesized Cout = (A·B) + (Cin·(A⊕B)) across 4 gates with zero propagation hazard.",
-          diff: "<div class='diff-add'>+ Test full_adder: 8/8 rows OK</div><div class='diff-add'>+ Exported alu.v (42 lines)</div>",
-          mention: "@circuit",
-          tree: [
-            { text: "▾ cpu_16.circuit/", cls: "" },
-            { text: "alu_carry_lookahead", cls: "indent active" },
-            { text: "register_file.dig", cls: "indent" },
-            { text: "control_fsm.txt", cls: "indent" },
-            { text: "tests/alu_tables.tsv", cls: "indent" }
-          ],
-          stage:
-            "<svg class='stage-svg' viewBox='0 0 560 270' role='img' aria-label='Digital logic half-adder circuit schematic'>" +
-              "<defs><pattern id='grid' width='20' height='20' patternUnits='userSpaceOnUse'><circle cx='1' cy='1' r='0.9' fill='rgba(255,255,255,0.08)'/></pattern></defs>" +
-              "<rect width='560' height='270' fill='url(#grid)'/>" +
-              "<text x='24' y='74' fill='#9898a6' font-family='IBM Plex Mono, monospace' font-size='12'>A = 1</text>" +
-              "<text x='24' y='134' fill='#9898a6' font-family='IBM Plex Mono, monospace' font-size='12'>B = 1</text>" +
-              "<text x='24' y='204' fill='#9898a6' font-family='IBM Plex Mono, monospace' font-size='12'>Cin = 0</text>" +
-              "<path d='M72 70 H168 M72 130 H168' stroke='#34d399' stroke-width='2.2' fill='none'/>" +
-              "<path d='M120 70 V182 H290 M142 130 V206 H290' stroke='#e2a07f' stroke-width='2' fill='none'/>" +
-              "<rect x='168' y='54' width='86' height='92' rx='8' fill='#17171d' stroke='#ec6a88' stroke-width='1.8'/>" +
-              "<text x='211' y='104' text-anchor='middle' fill='#f7f7fa' font-family='IBM Plex Mono, monospace' font-size='13'>XOR</text>" +
-              "<rect x='290' y='162' width='86' height='64' rx='8' fill='#17171d' stroke='#34d399' stroke-width='1.8'/>" +
-              "<text x='333' y='198' text-anchor='middle' fill='#f7f7fa' font-family='IBM Plex Mono, monospace' font-size='13'>AND</text>" +
-              "<path d='M254 100 H460' stroke='#9898a6' stroke-width='2' fill='none'/>" +
-              "<path d='M376 194 H460' stroke='#34d399' stroke-width='2.4' fill='none'/>" +
-              "<circle cx='468' cy='100' r='8' fill='#17171d' stroke='#9898a6' stroke-width='2'/>" +
-              "<circle cx='468' cy='194' r='8' fill='#34d399'/>" +
-              "<text x='486' y='104' fill='#e4e4e8' font-family='IBM Plex Mono, monospace' font-size='12'>Sum = 0</text>" +
-              "<text x='486' y='198' fill='#34d399' font-family='IBM Plex Mono, monospace' font-size='12'>Cout = 1</text>" +
-            "</svg>"
+        {
+          line: 5,
+          note: "Cursor advance: <strong>cur = 0x108</strong> for iteration 2.",
+          links: ["NULL ← 0x104", "cur = 0x108 (20)"],
+          reversed: true,
         },
-        logic: {
-          project: "PROOFS",
-          sideBadge: "Fitch",
-          path: "pelletier_quantifiers.proof",
-          stagePill: "Valid · 0 countermodels",
-          vim: "CHECKED",
-          host: "Local",
-          mid: "8 lines verified",
-          right: "System: Natural Deduction",
-          model: "Agent · Logic",
-          prompt: "@logic Prove drinker paradox and export minimal semantic tableau.",
-          reply: "Closed all tableau branches in 14 ms; Fitch proof verified across 8 assumption/elim steps.",
-          diff: "<div class='diff-add'>✓ Line 7: ∃E from 2, 3–6</div><div class='diff-add'>✓ Line 8: QED ∃x (P(x) → ∀y P(y))</div>",
-          mention: "@logic",
-          tree: [
-            { text: "▾ logic/", cls: "" },
-            { text: "pelletier_quantifiers.proof", cls: "indent active" },
-            { text: "knights_knaves.l4f", cls: "indent" },
-            { text: "karnaugh_laws.logic", cls: "indent" }
-          ],
-          stage:
-            "<div class='nb-cell active'>" +
-              "<div class='nb-meta'><span>Fitch Proof · Pelletier #17</span><span style='color:var(--ok)'>Verified</span></div>" +
-              "<div class='code-view'>" +
-                "1 | ∀x P(x) ∨ ¬∀x P(x)        <span class='cmt'>LEM</span><br>" +
-                "2 |   ∀x P(x)                  <span class='cmt'>Assume</span><br>" +
-                "3 |   P(a) → ∀y P(y)           <span class='cmt'>→Intro</span><br>" +
-                "4 |   ∃x (P(x) → ∀y P(y))      <span class='cmt'>∃Intro 3</span><br>" +
-                "5 |   ¬∀x P(x)                 <span class='cmt'>Assume</span><br>" +
-                "6 |   ∃x ¬P(x)                 <span class='cmt'>QE 5</span><br>" +
-                "7 | ∃x (P(x) → ∀y P(y))        <span class='cmt'>∨Elim 1, 2–4, 5–6</span>" +
-              "</div>" +
-            "</div>"
+        {
+          line: 7,
+          note: "Loop terminates cleanly: <strong>return prev (0x108)</strong> — 0 leaked bytes.",
+          links: ["prev → 0x108 (20) → 0x104 (10) → NULL"],
+          reversed: true,
         },
-        cad: {
-          project: "T1-LOOP",
-          sideBadge: "0 DOF",
-          path: "t1_custom_loop.assembly",
-          stagePill: "1.0 mm clear · B-rep",
-          vim: "SKETCH 0 DOF",
-          host: "Local",
-          mid: "STEP + Gerber OK",
-          right: "3 tubes · 656.1 mm total",
-          model: "Agent · CAD",
-          prompt: "@cad Check pump-to-radiator bend radii against FormD T1 spine limit.",
-          reply: "All 3 PETG 16mm hard runs clear PSU shroud by >= 2.4 mm; blueprint updated on A2.",
-          diff: "<div class='diff-add'>+ cad_check: 0 interferences (tol 1.0mm)</div><div class='diff-add'>+ Exported t1_blueprint.pdf</div>",
-          mention: "@cad",
-          tree: [
-            { text: "▾ t1-build/", cls: "" },
-            { text: "t1_custom_loop.assembly", cls: "indent active" },
-            { text: "pump_bracket.part", cls: "indent" },
-            { text: "loop_cutlist.drawing", cls: "indent" },
-            { text: "fan_hub.board", cls: "indent" }
-          ],
-          stage:
-            "<svg class='stage-svg' viewBox='0 0 560 270' role='img' aria-label='Isometric B-rep CAD assembly and coolant loop preview'>" +
-              "<defs><pattern id='cadgrid' width='24' height='24' patternUnits='userSpaceOnUse'><path d='M 24 0 L 0 0 0 24' fill='none' stroke='rgba(255,255,255,0.04)' stroke-width='1'/></pattern></defs>" +
-              "<rect width='560' height='270' fill='url(#cadgrid)'/>" +
-              "<g transform='translate(280,140)'>" +
-                "<polygon points='-130,-50 0,-110 130,-50 0,10' fill='rgba(236,106,136,0.10)' stroke='#ec6a88' stroke-width='1.6'/>" +
-                "<polygon points='-130,-50 0,10 0,95 -130,35' fill='rgba(255,255,255,0.03)' stroke='#9898a6' stroke-width='1.4'/>" +
-                "<polygon points='130,-50 0,10 0,95 130,35' fill='rgba(255,255,255,0.02)' stroke='#9898a6' stroke-width='1.4'/>" +
-                "<path d='M -55,-38 L -55,-74 Q -55,-86 -42,-82 L 45,-44 Q 58,-38 58,-22 L 58,8' fill='none' stroke='#e2a07f' stroke-width='4' stroke-linecap='round'/>" +
-                "<circle cx='-55' cy='-38' r='5' fill='#34d399'/>" +
-                "<circle cx='58' cy='8' r='5' fill='#34d399'/>" +
-              "</g>" +
-              "<text x='20' y='30' fill='#e2a07f' font-family='IBM Plex Mono, monospace' font-size='11.5'>TUBE A→B: 253.7 mm · R24 bend</text>" +
-              "<text x='20' y='248' fill='#34d399' font-family='IBM Plex Mono, monospace' font-size='11.5'>CLEARANCE CHECK PASSED · NO INTERFERENCE</text>" +
-            "</svg>"
+      ];
+
+      const renderViz = (idx) => {
+        const st = vizStates[idx] || vizStates[0];
+        const codeEl = document.getElementById("viz-code");
+        if (codeEl) {
+          codeEl.innerHTML = vizSource.map((txt, i) =>
+            `<div class="code-line${i === st.line ? " active" : ""}"><span class="ln">${i + 1}</span><span>${txt.replace(/</g, "&lt;")}</span></div>`
+          ).join("");
+        }
+        const narr = document.getElementById("viz-narration");
+        if (narr) narr.innerHTML = st.note;
+        const lbl = document.getElementById("viz-step-label");
+        if (lbl) lbl.textContent = `step ${idx + 1} / ${vizStates.length}`;
+
+        const svg = document.getElementById("viz-heap-svg");
+        if (svg) {
+          const arrow = st.reversed
+            ? `<path d="M165 75 L130 75" stroke="#ec6a88" stroke-width="2" marker-end="url(#arr)"/>`
+            : `<path d="M130 75 L165 75" stroke="#34d399" stroke-width="2"/>`;
+          svg.innerHTML = `
+            <rect x="24" y="48" width="106" height="54" rx="8" fill="#15151e" stroke="#ec6a88" stroke-width="1.4"/>
+            <text x="36" y="70" fill="#ec6a88" font-family="JetBrains Mono" font-size="11">0x104</text>
+            <text x="36" y="89" fill="#f3f1ed" font-family="JetBrains Mono" font-size="12">val: 10</text>
+            ${arrow}
+            <rect x="165" y="48" width="106" height="54" rx="8" fill="#15151e" stroke="${st.reversed ? "#e2a07f" : "rgba(255,255,255,0.22)"}" stroke-width="1.4"/>
+            <text x="177" y="70" fill="#e2a07f" font-family="JetBrains Mono" font-size="11">0x108</text>
+            <text x="177" y="89" fill="#f3f1ed" font-family="JetBrains Mono" font-size="12">val: 20</text>
+            <text x="296" y="79" fill="#8c8896" font-family="JetBrains Mono" font-size="11">${st.links[0]}</text>
+          `;
+        }
+        document.querySelectorAll("[data-viz-step]").forEach((b) =>
+          b.classList.toggle("on", Number(b.getAttribute("data-viz-step")) === idx)
+        );
+      };
+      document.querySelectorAll("[data-viz-step]").forEach((btn) =>
+        btn.addEventListener("click", () => renderViz(Number(btn.getAttribute("data-viz-step"))))
+      );
+      renderViz(0);
+
+      /* 2. Data + Colab TPU cell demo */
+      let epoch = 1;
+      const lossPts = [0.412, 0.295, 0.218, 0.164, 0.119, 0.088];
+      const renderColabChart = (count) => {
+        const svg = document.getElementById("colab-chart-svg");
+        if (!svg) return;
+        const pts = lossPts.slice(0, count);
+        const path = pts.map((v, i) => `${34 + i * 70},${128 - (0.45 - v) * 230}`).join(" ");
+        const dots = pts.map((v, i) => `<circle cx="${34 + i * 70}" cy="${128 - (0.45 - v) * 230}" r="4" fill="#ec6a88"/>`).join("");
+        svg.innerHTML = `
+          <polyline fill="none" stroke="#ec6a88" stroke-width="2.2" points="${path}"/>
+          ${dots}
+        `;
+      };
+      renderColabChart(3);
+      document.getElementById("run-colab-cell")?.addEventListener("click", () => {
+        epoch = epoch >= lossPts.length ? 2 : epoch + 1;
+        const st = document.getElementById("colab-cell-status");
+        const mt = document.getElementById("colab-epoch-metric");
+        if (st) st.textContent = `Executed in 14ms on colab-tpu-v5e`;
+        if (mt) mt.textContent = `epoch 0${epoch} · loss ${lossPts[epoch - 1].toFixed(3)}`;
+        renderColabChart(epoch);
+      });
+
+      /* 3. Excel interactive cells */
+      const sheetVals = [1.4, 0.3, 0.9];
+      const renderSheet = () => {
+        const sum = sheetVals.reduce((a, b) => a + b, 0);
+        const sumEl = document.getElementById("sheet-sum");
+        const avgEl = document.getElementById("sheet-avg");
+        if (sumEl) sumEl.textContent = sum.toFixed(1);
+        if (avgEl) avgEl.textContent = `avg = ${(sum / 3).toFixed(2)} ms`;
+        document.querySelectorAll("[data-sheet-idx]").forEach((btn) => {
+          const i = Number(btn.getAttribute("data-sheet-idx"));
+          btn.textContent = sheetVals[i].toFixed(1);
+        });
+        const svg = document.getElementById("sheet-chart-svg");
+        if (svg) {
+          const max = Math.max(2, ...sheetVals);
+          svg.innerHTML = sheetVals.map((v, i) => {
+            const h = (v / max) * 96;
+            return `<rect x="${42 + i * 116}" y="${124 - h}" width="64" height="${h}" rx="6" fill="${i === 1 ? "#34d399" : "#ec6a88"}" opacity="0.88"/>
+              <text x="${74 + i * 116}" y="140" text-anchor="middle" fill="#8c8896" font-family="JetBrains Mono" font-size="11">B${i + 1}</text>`;
+          }).join("");
         }
       };
-
-      var ORDER = ["codex", "data", "excel", "circuit", "logic", "cad"];
-
-      function selectMode(id) {
-        var m = MODES[id];
-        if (!m) return;
-        document.getElementById("mock-project").textContent = m.project;
-        document.getElementById("mock-side-badge").textContent = m.sideBadge;
-        document.getElementById("mock-path").textContent = m.path;
-        document.getElementById("mock-stage-pill").textContent = m.stagePill;
-        document.getElementById("mock-vim").textContent = m.vim;
-        document.getElementById("mock-host").textContent = m.host;
-        document.getElementById("mock-status-mid").textContent = m.mid;
-        document.getElementById("mock-status-right").textContent = m.right;
-        document.getElementById("mock-model").textContent = m.model;
-        document.getElementById("mock-prompt").textContent = m.prompt;
-        document.getElementById("mock-reply").textContent = m.reply;
-        document.getElementById("mock-diff").innerHTML = m.diff;
-        document.getElementById("mock-mention").textContent = m.mention;
-
-        document.getElementById("mock-tree").innerHTML = m.tree
-          .map(function (row) {
-            return "<div class='tree-row " + row.cls + "'>" + row.text + "</div>";
-          })
-          .join("");
-        document.getElementById("mock-stage").innerHTML = m.stage;
-
-        document.querySelectorAll("[data-mode-tab]").forEach(function (btn) {
-          btn.setAttribute("aria-selected", String(btn.getAttribute("data-mode-tab") === id));
-        });
-      }
-
-      document.querySelectorAll("[data-mode-tab]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          selectMode(btn.getAttribute("data-mode-tab"));
-        });
-      });
-
-      document.addEventListener("keydown", function (e) {
-        if (e.metaKey || e.ctrlKey || e.altKey) return;
-        var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
-        if (tag === "input" || tag === "textarea" || tag === "select") return;
-        var idx = Number(e.key) - 1;
-        if (idx >= 0 && idx < ORDER.length && String(idx + 1) === e.key) {
-          selectMode(ORDER[idx]);
-        }
-      });
-
-      selectMode("codex");
-
-      // Copy build command
-      var copyBtn = document.getElementById("copy-build-btn");
-      var copyLabel = document.getElementById("copy-build-label");
-      var buildCmd = document.getElementById("build-cmd");
-      if (copyBtn && copyLabel && buildCmd) {
-        copyBtn.addEventListener("click", function () {
-          var text = buildCmd.textContent || "";
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(function () {
-              copyLabel.textContent = "Copied";
-              setTimeout(function () { copyLabel.textContent = "Copy"; }, 1800);
-            }).catch(function () {});
-          }
-        });
-      }
-
-      // Query GitHub Releases API to upgrade links dynamically when a release is published
-      if (typeof fetch === "function") {
-        fetch("https://api.github.com/repos/razeenwasif/Proton/releases/latest", {
-          headers: { Accept: "application/vnd.github+json" }
+      document.querySelectorAll("[data-sheet-idx]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-sheet-idx"));
+          sheetVals[i] = sheetVals[i] >= 3.2 ? 0.3 : Number((sheetVals[i] + 0.5).toFixed(1));
+          renderSheet();
         })
-          .then(function (res) {
-            if (!res.ok) return null;
-            return res.json();
-          })
-          .then(function (rel) {
-            if (!rel || !rel.tag_name) return;
-            var releasePage = rel.html_url || "https://github.com/razeenwasif/Proton/releases";
-            var assets = Array.isArray(rel.assets) ? rel.assets : [];
-            var macAsset = assets.find(function (a) {
-              return /\.(dmg|zip|tar\.gz)$/i.test(a.name || "");
-            });
-            var targetHref = (macAsset && macAsset.browser_download_url) ? macAsset.browser_download_url : releasePage;
+      );
+      renderSheet();
 
-            document.querySelectorAll("[data-release-link]").forEach(function (a) {
-              a.setAttribute("href", targetHref);
-            });
-            document.querySelectorAll("[data-release-cta-label]").forEach(function (el) {
-              el.textContent = "Download Proton " + rel.tag_name;
-            });
-            var navLabel = document.querySelector("[data-release-nav-label]");
-            if (navLabel) navLabel.textContent = "Download " + rel.tag_name;
+      /* 4. Circuit interactive switches */
+      let sigA = true;
+      let sigB = true;
+      const renderCircuit = () => {
+        const outHigh = !(sigA && sigB);
+        const btnA = document.getElementById("sig-a");
+        const btnB = document.getElementById("sig-b");
+        const badge = document.getElementById("circuit-out-badge");
+        const note = document.getElementById("circuit-readout");
+        const svg = document.getElementById("circuit-svg");
+        if (btnA) {
+          btnA.textContent = `VIN_A = ${sigA ? "1 (3.3V)" : "0 (0.0V)"}`;
+          btnA.classList.toggle("on", sigA);
+        }
+        if (btnB) {
+          btnB.textContent = `VIN_B = ${sigB ? "1 (3.3V)" : "0 (0.0V)"}`;
+          btnB.classList.toggle("on", sigB);
+        }
+        if (badge) {
+          badge.textContent = outHigh ? "VOUT = 3.29V (HIGH)" : "VOUT = 0.02V (LOW)";
+        }
+        if (note) {
+          note.textContent = outHigh
+            ? `NAND gate driven with A=${sigA ? 1 : 0}, B=${sigB ? 1 : 0} → pull-up PMOS active → output node holds at 3.29V (HIGH).`
+            : "NAND gate driven with A=1, B=1 → pull-down network conducts → output node settles at 0.02V (LOW).";
+        }
+        if (svg) {
+          const yLevel = outHigh ? 42 : 112;
+          const color = outHigh ? "#34d399" : "#ec6a88";
+          svg.innerHTML = `
+            <line x1="20" y1="76" x2="400" y2="76" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4"/>
+            <polyline fill="none" stroke="${color}" stroke-width="2.4" points="24,112 110,112 118,${yLevel} 396,${yLevel}"/>
+            <text x="30" y="30" fill="${color}" font-family="JetBrains Mono" font-size="11">CH1 · V(OUT) = ${outHigh ? "3.29V" : "0.02V"}</text>
+          `;
+        }
+      };
+      document.getElementById("sig-a")?.addEventListener("click", () => { sigA = !sigA; renderCircuit(); });
+      document.getElementById("sig-b")?.addEventListener("click", () => { sigB = !sigB; renderCircuit(); });
+      renderCircuit();
 
-            var pill = document.getElementById("release-pill-text");
-            if (pill) pill.textContent = "Latest Release " + rel.tag_name + " · macOS Apple Silicon";
+      /* 5. Logic interactive K-Map */
+      const kmapLabels = ["000", "001", "011", "010", "100", "101", "111", "110"];
+      const kmapTerms = ["A'B'C'", "A'B'C", "A'BC", "A'BC'", "AB'C'", "AB'C", "ABC", "ABC'"];
+      const kmapVals = [0, 0, 1, 1, 1, 0, 0, 1];
+      const renderKmap = () => {
+        const grid = document.getElementById("kmap-grid");
+        const expr = document.getElementById("kmap-expr");
+        if (grid) {
+          grid.innerHTML = kmapVals.map((v, i) => `
+            <button class="kmap-cell${v ? " one" : ""}" type="button" data-kmap-idx="${i}">
+              <span>${v}</span>
+              <small>${kmapLabels[i]}</small>
+            </button>
+          `).join("");
+          grid.querySelectorAll("[data-kmap-idx]").forEach((btn) =>
+            btn.addEventListener("click", () => {
+              const i = Number(btn.getAttribute("data-kmap-idx"));
+              kmapVals[i] = kmapVals[i] ? 0 : 1;
+              renderKmap();
+            })
+          );
+        }
+        if (expr) {
+          const active = kmapTerms.filter((_, i) => kmapVals[i] === 1);
+          expr.textContent = active.length ? `f(A,B,C) = ${active.slice(0, 4).join(" + ")}${active.length > 4 ? " + …" : ""}` : "f(A,B,C) = 0";
+        }
+      };
+      renderKmap();
 
-            var meta = document.getElementById("release-meta");
-            if (meta) {
-              var when = rel.published_at ? new Date(rel.published_at).toLocaleDateString(undefined, { dateStyle: "medium" }) : "";
-              var assetNote = macAsset ? (" · " + macAsset.name) : "";
-              meta.textContent = "Latest release " + rel.tag_name + (when ? (" published " + when) : "") + assetNote + ". All release notes and assets are on GitHub Releases.";
-            }
-          })
-          .catch(function () {});
-      }
+      /* 6. CAD projection selector */
+      const cadProj = {
+        iso: {
+          label: "ISO · Ø18.00 mm",
+          markup: `<polygon points="145,42 290,42 325,86 180,86" fill="rgba(236,106,136,0.12)" stroke="#ec6a88" stroke-width="1.6"/>
+            <polygon points="145,42 180,86 180,118 145,74" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.45)" stroke-width="1.3"/>
+            <polygon points="180,86 325,86 325,118 180,118" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.6)" stroke-width="1.3"/>
+            <ellipse cx="235" cy="64" rx="22" ry="11" fill="#09090d" stroke="#e2a07f" stroke-width="1.5"/>`,
+        },
+        front: {
+          label: "FRONT · H 12.00 mm",
+          markup: `<rect x="115" y="58" width="190" height="44" rx="4" fill="rgba(236,106,136,0.10)" stroke="#ec6a88" stroke-width="1.6"/>
+            <line x1="184" y1="58" x2="184" y2="102" stroke="#e2a07f" stroke-dasharray="4 3"/>
+            <line x1="236" y1="58" x2="236" y2="102" stroke="#e2a07f" stroke-dasharray="4 3"/>`,
+        },
+        top: {
+          label: "TOP · 64.00 × 42.00 mm",
+          markup: `<rect x="120" y="34" width="180" height="84" rx="14" fill="rgba(236,106,136,0.10)" stroke="#ec6a88" stroke-width="1.6"/>
+            <circle cx="210" cy="76" r="22" fill="#09090d" stroke="#e2a07f" stroke-width="1.6"/>`,
+        },
+        section: {
+          label: "SECTION A-A · Bore Cut",
+          markup: `<polygon points="115,54 184,54 184,100 115,100" fill="rgba(236,106,136,0.16)" stroke="#ec6a88" stroke-width="1.6"/>
+            <polygon points="236,54 305,54 305,100 236,100" fill="rgba(236,106,136,0.16)" stroke="#ec6a88" stroke-width="1.6"/>
+            <line x1="210" y1="36" x2="210" y2="116" stroke="#34d399" stroke-dasharray="6 3"/>`,
+        },
+      };
+      const renderCad = (view) => {
+        const spec = cadProj[view] || cadProj.iso;
+        const svg = document.getElementById("cad-svg");
+        const lbl = document.getElementById("cad-view-label");
+        if (svg) svg.innerHTML = spec.markup;
+        if (lbl) lbl.textContent = spec.label;
+        document.querySelectorAll("[data-cad-view]").forEach((b) =>
+          b.classList.toggle("on", b.getAttribute("data-cad-view") === view)
+        );
+      };
+      document.querySelectorAll("[data-cad-view]").forEach((btn) =>
+        btn.addEventListener("click", () => renderCad(btn.getAttribute("data-cad-view")))
+      );
+      renderCad("iso");
+
+      /* Bento live theme switcher preview */
+      document.querySelectorAll("[data-bento-theme]").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const name = pill.getAttribute("data-bento-theme");
+          const bg = pill.getAttribute("data-bg");
+          const fg = pill.getAttribute("data-fg");
+          const bar = document.getElementById("theme-preview-bar");
+          const lbl = document.getElementById("theme-preview-label");
+          document.querySelectorAll("[data-bento-theme]").forEach((p) => p.classList.toggle("on", p === pill));
+          if (bar && bg && fg) {
+            bar.style.setProperty("--preview-bg", bg);
+            bar.style.setProperty("--preview-fg", fg);
+          }
+          if (lbl && name) lbl.textContent = `theme = "${name}"`;
+        });
+      });
     })();
   </script>
 </body>

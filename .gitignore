@@ -22,3 +22,10 @@ node_modules
 # path, so it is true on one machine and wrong on every other.
 .codex/
 
+# Antigravity local migration & rules
+.antigravity/
+.gemini/
+
+# Firebase Hosting CLI local cache
+.firebase/
+
