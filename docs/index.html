@@ -6,10 +6,14 @@
   <title>Proton — Precision Modal Workbench for Engineering</title>
   <meta name="description" content="A native Rust + Tauri v2 workbench for macOS uniting Codex, Jupyter + Colab GPU/TPU, Excel spreadsheets, digital circuits, formal logic, parametric CAD, native Code Visualizer, and multi-agent AI under one sub-millisecond Vim core.">
   <meta name="theme-color" content="#060608">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='t' x1='0' y1='0' x2='0.35' y2='1'%3E%3Cstop offset='0' stop-color='%237A0F26'/%3E%3Cstop offset='0.55' stop-color='%23520A19'/%3E%3Cstop offset='1' stop-color='%232E050F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='114' fill='url(%23t)'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='15'%3E%3Cellipse cx='256' cy='256' rx='176' ry='62' transform='rotate(-30 256 256)'/%3E%3Cellipse cx='256' cy='256' rx='176' ry='62' transform='rotate(30 256 256)'/%3E%3Cellipse cx='256' cy='256' rx='176' ry='62' transform='rotate(90 256 256)'/%3E%3C/g%3E%3Ccircle cx='256' cy='256' r='44' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="256x256" href="/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"></noscript>
   <style>
     :root {
       --bg-deep: #060608;
@@ -37,10 +41,15 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html {
+      background-color: #060608;
+      color: #c9c6cf;
+      scroll-behavior: smooth;
+    }
     body {
       margin: 0;
       min-height: 100vh;
+      background-color: #060608;
       background:
         radial-gradient(920px 560px at 14% -6%, rgba(122, 15, 38, 0.28), transparent 64%),
         radial-gradient(760px 500px at 88% 12%, rgba(226, 160, 127, 0.11), transparent 60%),
@@ -55,7 +64,7 @@
     a { color: inherit; text-decoration: none; }
     button { font: inherit; color: inherit; }
 
-    /* Architectural grid + film grain */
+    /* Architectural grid */
     .grid-backdrop {
       position: fixed;
       inset: 0;
@@ -65,16 +74,8 @@
         linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
       background-size: 96px 96px;
+      -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 25%, #000 35%, transparent 100%);
       mask-image: radial-gradient(ellipse 85% 65% at 50% 25%, #000 35%, transparent 100%);
-    }
-
-    .grain {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      opacity: 0.036;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
     }
 
     .scroll-progress {
@@ -192,22 +193,59 @@
 
     .btn.sm { padding: 8px 15px; font-size: 12.5px; }
 
-    /* Hero */
+    /* Hero: full-bleed particle field behind editorial type */
     .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-      gap: 36px;
-      align-items: center;
-      padding: 72px 0 56px;
-      min-height: calc(100vh - 110px);
+      position: relative;
+      isolation: isolate;
+      min-height: max(740px, 100svh);
+      margin-top: -72px;
+      padding: 150px 0 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+    .hero-dither, .hero-field, .hero-hud {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+    .hero-dither { z-index: -4; will-change: transform; transition: transform 0.6s var(--ease); }
+    .hero-field { z-index: -3; }
+    .hero-hud { z-index: -2; }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 160px;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(to top, var(--bg-deep), transparent);
     }
 
-    .hero-copy {
+    .hero-inner {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 22px;
+      gap: 26px;
     }
+    .hero-inner::before {
+      content: "";
+      position: absolute;
+      left: -12%;
+      bottom: -18%;
+      width: 72%;
+      height: 120%;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(closest-side, rgba(6, 6, 8, 0.72), rgba(6, 6, 8, 0.35) 60%, transparent);
+    }
+
+    .hero-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
     .eyebrow {
       display: inline-flex;
@@ -221,6 +259,25 @@
       letter-spacing: 0.06em;
       color: var(--accent);
     }
+
+    .family-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(12, 12, 16, 0.5);
+      font: 500 11.5px var(--mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+    }
+    .family-link svg { width: 14px; height: 14px; flex: none; }
+    .family-link:hover { color: var(--ink); border-color: var(--line-strong); background: rgba(255, 255, 255, 0.05); }
+    .family-link span { transition: transform 0.3s var(--ease); }
+    .family-link:hover span { transform: translate(2px, -2px); }
 
     .pulse-dot {
       width: 7px;
@@ -236,26 +293,40 @@
       50% { transform: scale(1.35); opacity: 0.55; }
     }
 
-    .hero h1 {
-      font: 600 clamp(2.9rem, 6.8vw, 5.9rem)/0.98 var(--sans);
-      letter-spacing: -0.04em;
+    .hero-title {
+      font: 600 clamp(3rem, 5.9vw, 6.3rem)/0.93 var(--sans);
+      letter-spacing: -0.055em;
       color: var(--ink);
+      align-self: stretch;
     }
-
-    .hero h1 em {
+    .hero-title .hl { display: block; overflow: hidden; padding: 0 0.06em 0.1em 0; margin-bottom: -0.1em; }
+    .hero-title .hl > span { display: inline-block; animation: lineUp 1.25s var(--ease) both; }
+    .hero-title .hl:nth-child(1) > span { animation-delay: 0.25s; }
+    .hero-title .hl:nth-child(2) > span { animation-delay: 0.36s; }
+    .hero-title .hl:nth-child(3) > span { animation-delay: 0.47s; }
+    .hero-title .hl:nth-child(4) > span { animation-delay: 0.58s; }
+    @keyframes lineUp { from { transform: translateY(108%); } }
+    .hero-title em {
       font-family: var(--serif);
       font-style: italic;
       font-weight: 400;
       letter-spacing: -0.02em;
+      padding-right: 0.06em;
       color: transparent;
-      background: linear-gradient(110deg, var(--ink) 15%, var(--accent) 62%, var(--copper) 100%);
+      background: linear-gradient(100deg, #f7dfe5 0%, var(--accent) 45%, var(--copper) 100%);
       -webkit-background-clip: text;
       background-clip: text;
     }
 
+    .hero-foot {
+      display: grid;
+      grid-template-columns: minmax(0, 50ch) auto;
+      align-items: end;
+      gap: 22px 44px;
+    }
+
     .hero-sub {
-      max-width: 56ch;
-      font: 400 clamp(1.02rem, 1.4vw, 1.18rem)/1.65 var(--sans);
+      font: 400 clamp(1rem, 1.25vw, 1.1rem)/1.65 var(--sans);
       color: var(--ink-3);
     }
 
@@ -264,17 +335,94 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 12px;
-      padding-top: 4px;
+    }
+
+    /* Vim-style modeline: picks what the particles become */
+    .modeline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 26px;
+      display: flex;
+      align-items: stretch;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(11, 11, 15, 0.74);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      font: 500 11.5px var(--mono);
+      color: var(--ink-3);
+      overflow: hidden;
+    }
+    .ml-mode {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 96px;
+      padding: 0 14px;
+      background: var(--accent);
+      color: #1c0610;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    .ml-file {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px;
+      border-right: 1px solid var(--line);
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+    .ml-file::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .ml-modes { display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .ml-modes::-webkit-scrollbar { display: none; }
+    .ml-modes button {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 14px;
+      border: 0;
+      background: none;
+      color: var(--ink-3);
+      font: inherit;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.2s, background-color 0.2s;
+    }
+    .ml-modes button kbd { font: inherit; color: var(--ink-4); transition: color 0.2s; }
+    .ml-modes button:hover { color: var(--ink); background: rgba(255, 255, 255, 0.04); }
+    .ml-modes button[aria-pressed="true"] { color: var(--ink); background: rgba(236, 106, 136, 0.1); }
+    .ml-modes button[aria-pressed="true"] kbd { color: var(--accent); }
+    .ml-modes button::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 0;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(var(--p, 0));
+      transform-origin: left;
+    }
+    .ml-modes button:focus-visible { outline-offset: -2px; }
+    .ml-stat {
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      border-left: 1px solid var(--line);
+      color: var(--ink-4);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .hero-metrics {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 16px;
-      width: 100%;
-      padding-top: 24px;
-      margin-top: 8px;
-      border-top: 1px solid var(--line);
+      padding: 30px 0 44px;
     }
 
     .metric strong {
@@ -289,58 +437,18 @@
       letter-spacing: 0.04em;
     }
 
-    /* Interactive Orbital Canvas */
-    .orbital-stage {
-      position: relative;
-      aspect-ratio: 1 / 1;
-      width: 100%;
-      max-width: 520px;
-      margin-left: auto;
-      border-radius: 28px;
-      border: 1px solid var(--line);
-      background:
-        radial-gradient(circle at 50% 50%, rgba(236, 106, 136, 0.14), rgba(10, 10, 14, 0.9) 66%);
-      overflow: hidden;
-      box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-
-    .orbital-stage canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    .orbital-overlay {
-      position: absolute;
-      inset: auto 18px 18px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: rgba(8, 8, 12, 0.72);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
-      font: 11.5px var(--mono);
-      color: var(--ink-3);
-    }
-
-    .orbital-overlay strong { color: var(--ink); font-weight: 500; }
-
-    /* Hero staggered motion */
+    /* Hero staggered motion (keeps opacity: 1 so first paint never blanks) */
     .reveal-hero {
-      opacity: 0;
-      transform: translateY(18px);
-      animation: heroIn 850ms var(--ease) forwards;
+      opacity: 1;
+      animation: heroIn 700ms var(--ease) backwards;
     }
-    .d1 { animation-delay: 80ms; }
-    .d2 { animation-delay: 160ms; }
-    .d3 { animation-delay: 240ms; }
-    .d4 { animation-delay: 320ms; }
+    .d1 { animation-delay: 60ms; }
+    .d2 { animation-delay: 120ms; }
+    .d3 { animation-delay: 180ms; }
+    .d4 { animation-delay: 240ms; }
     @keyframes heroIn {
-      to { opacity: 1; transform: translateY(0); }
+      from { transform: translateY(12px); }
+      to { transform: translateY(0); }
     }
 
     /* Kinetic Marquee */
@@ -482,17 +590,27 @@
     }
 
     .stage-panes {
-      min-height: 460px;
+      display: grid;
       background:
         radial-gradient(500px 320px at 80% 10%, rgba(236, 106, 136, 0.06), transparent 60%),
         #09090d;
     }
 
     .stage-pane {
-      display: none;
+      grid-area: 1 / 1;
       padding: 24px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(6px);
+      transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), visibility 0s 0.3s;
     }
-    .stage-pane.on { display: block; }
+    .stage-pane.on {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity 0.45s var(--ease), transform 0.45s var(--ease), visibility 0s;
+    }
+    .pane-grid { height: 100%; }
 
     .pane-grid {
       display: grid;
@@ -530,12 +648,19 @@
       background: rgba(52, 211, 153, 0.12);
       color: var(--ok);
       border: 1px solid rgba(52, 211, 153, 0.25);
+      white-space: nowrap;
     }
 
     .badge.rose {
       background: var(--accent-soft);
       color: var(--accent);
       border-color: rgba(236, 106, 136, 0.3);
+      transition: color 0.3s, background-color 0.3s, border-color 0.3s;
+    }
+    .badge.rose.ok {
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--ok);
+      border-color: rgba(52, 211, 153, 0.25);
     }
 
     .code-lines {
@@ -596,8 +721,10 @@
     .viz-narration strong { color: var(--accent); font-family: var(--mono); }
 
     .heap-svg {
+      flex: none;
+      aspect-ratio: 420 / 150;
       width: 100%;
-      height: 170px;
+      height: auto;
       border-radius: 9px;
       background: #08080c;
       border: 1px solid var(--line);
@@ -637,11 +764,41 @@
       border-radius: 4px;
     }
     .sheet-cell-btn:hover { background: var(--accent-soft); }
+    .sheet-cell-btn.is-flash { animation: cellFlash 0.6s var(--ease); }
+    @keyframes cellFlash { from { background: rgba(236, 106, 136, 0.4); color: #fff; } }
+    #run-colab-cell.is-busy { opacity: 0.6; pointer-events: none; }
+    .viz-canvas { display: block; flex: 1 1 auto; aspect-ratio: auto; min-height: 190px; height: auto; padding: 0; }
+    .cell-output { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 8px; background: #08080c; border: 1px solid var(--line); font: 11.5px/1.6 var(--mono); color: var(--ink-3); min-height: 120px; }
+    .cell-output div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: lineIn 0.35s var(--ease) both; }
+    .cell-output div:last-child { color: var(--ink); }
+    @keyframes lineIn { from { opacity: 0; transform: translateY(4px); } }
+    .truth { width: 100%; border-collapse: collapse; font: 12px var(--mono); color: var(--ink-3); }
+    .truth th, .truth td { padding: 5px 10px; text-align: center; border-bottom: 1px solid var(--line); }
+    .truth th { color: var(--ink-4); font-weight: 500; }
+    .truth td.q { color: var(--ink); }
+    .truth.frame th, .truth.frame td { text-align: left; }
+    .truth.frame td.q, .truth.frame th:last-child { text-align: right; }
+    .truth tr { transition: background-color 0.25s; }
+    .truth tr.is-on { background: var(--accent-soft); }
+    .truth tr.is-on td { color: var(--ink); }
+    .truth tr.is-on td.q { color: var(--accent); }
+    .truth-8 td, .truth-8 th { padding: 6px 4px; font-size: 11.5px; transition: background-color 0.25s, color 0.25s; }
+    .truth-8 tr:first-child th:first-child, .truth-8 tr:last-child th { text-align: left; padding-left: 8px; }
+    .truth-8 td.one { color: var(--ink); }
+    .truth-8 .is-on { background: var(--accent-soft); color: var(--ink); }
+    .truth-8 td.is-on.one { color: var(--accent); }
+    .heap-svg.tall { aspect-ratio: 420 / 230; }
+    .cad-props { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; padding: 12px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--line); font: 12px var(--mono); }
+    .cad-props dt { color: var(--ink-4); }
+    .cad-props dd { margin: 0; color: var(--ink); text-align: right; white-space: nowrap; }
+    .cad-canvas { cursor: grab; touch-action: none; }
+    .cad-canvas:active { cursor: grabbing; }
+    .heap-node rect { transition: stroke 0.3s; }
 
     /* Circuit & Logic interactive controls */
     .kmap-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: 34px repeat(4, minmax(0, 1fr));
       gap: 6px;
     }
     .kmap-cell {
@@ -659,6 +816,12 @@
       transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
     }
     .kmap-cell small { font: 10px var(--mono); color: var(--ink-4); }
+    .kmap-cell { position: relative; }
+    .kmap-head { display: grid; place-items: center; font: 11px var(--mono); color: var(--ink-4); }
+    .kmap-dots { display: flex; gap: 3px; height: 5px; }
+    .kmap-dots i { width: 5px; height: 5px; border-radius: 50%; }
+    .kmap-cell.is-hl { outline: 2px solid var(--copper); outline-offset: 1px; }
+    .kmap-term { cursor: default; border-bottom: 1px dotted currentColor; }
     .kmap-cell.one {
       border-color: var(--accent);
       background: var(--accent-soft);
@@ -808,11 +971,11 @@
       color: var(--ink-4);
     }
 
-    /* Scroll reveal */
+    /* Scroll reveal (defaults visible; subtle rise on intersect) */
     .reveal {
-      opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 700ms var(--ease), transform 700ms var(--ease);
+      opacity: 1;
+      transform: translateY(12px);
+      transition: transform 650ms var(--ease);
     }
     .reveal.in {
       opacity: 1;
@@ -846,18 +1009,35 @@
       outline-offset: 2px;
     }
 
+    @media (max-width: 899px) {
+      /* the field takes the top of the screen; the words sit under it */
+      .hero { min-height: 0; justify-content: flex-start; padding-top: calc(70px + min(95vw, 766px) + 60px); padding-bottom: 64px; }
+      .modeline { top: calc(70px + min(95vw, 766px) - 6px); bottom: auto; }
+      .hero-inner::before { display: none; }
+      .hero-foot { grid-template-columns: 1fr; }
+      .ml-file, .ml-stat { display: none; }
+      .ml-mode { min-width: 0; padding: 0 12px; }
+      .hero-title { font-size: clamp(2.6rem, 8.4vw, 4.8rem); }
+    }
+
     @media (max-width: 980px) {
-      .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 44px; }
-      .orbital-stage { max-width: 400px; margin: 0 auto; }
       .sec-head { grid-template-columns: 1fr; }
-      .pane-grid { grid-template-columns: 1fr; }
+      .pane-grid { grid-template-columns: 1fr; height: auto; }
+      /* one column: show only the open pane, so short panes don't inherit the tallest one's height */
+      .stage-pane:not(.on) { display: none; }
+      @starting-style { .stage-pane.on { opacity: 0; transform: translateY(6px); } }
       .span-7, .span-5, .span-4, .span-8 { grid-column: span 12; }
     }
 
     @media (max-width: 720px) {
       .nav-links { display: none; }
-      .hero-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 22px; }
+      .hero-title { font-size: clamp(2.6rem, 12vw, 3.8rem); }
+
       .wrap { width: calc(100% - 28px); }
+      .stage-pane { padding: 12px; }
+      .pane-grid { gap: 12px; }
+      .panel-top { flex-wrap: wrap; row-gap: 6px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -866,13 +1046,14 @@
       .reveal { opacity: 1; transform: none; transition: none; }
       .ticker-track { animation: none; }
       .pulse-dot { animation: none; }
+      .hero-title .hl > span { animation: none; }
+      .hero-dither { transition: none; }
     }
   </style>
 </head>
 <body>
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   <div class="grid-backdrop" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
 
   <div class="nav-shell">
     <nav class="nav" aria-label="Primary">
@@ -897,40 +1078,62 @@
     </nav>
   </div>
 
-  <main class="wrap" id="top">
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow reveal-hero">
-          <span class="pulse-dot" aria-hidden="true"></span>
-          <span>RUST CORE · TAURI v2 · NATIVE CODE VISUALIZER</span>
-        </div>
-        <h1 class="reveal-hero d1">One modal surface for <em>every engineering instrument.</em></h1>
-        <p class="hero-sub reveal-hero d2">
-          Proton replaces six fragmented apps with one native Rust workbench for macOS: Vim code editing, live Code Visualizer, Jupyter notebooks on Google Colab GPU/TPU, spreadsheets, SPICE circuits, formal logic proofs, parametric CAD, and multi-agent AI.
-        </p>
-        <div class="hero-actions reveal-hero d3">
-          <a class="btn primary magnetic" href="https://github.com/razeenwasif/Proton/releases" target="_blank" rel="noopener noreferrer">
-            Download Latest Release
-            <span aria-hidden="true">↗</span>
+  <main id="top">
+    <section class="hero" id="hero">
+      <canvas class="hero-dither" id="hero-dither" aria-hidden="true"></canvas>
+      <canvas class="hero-field" id="hero-field" aria-hidden="true"></canvas>
+      <canvas class="hero-hud" id="hero-hud" aria-hidden="true"></canvas>
+
+      <div class="wrap hero-inner">
+        <div class="hero-kicker reveal-hero">
+          <span class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>RUST CORE · TAURI v2 · NATIVE CODE VISUALIZER</span>
+          <a class="family-link" href="https://particles-razeenwasif.web.app/#proton" target="_blank" rel="noopener">
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><ellipse cx="32" cy="32" rx="25" ry="9.5" transform="rotate(-32 32 32)"/><ellipse cx="32" cy="32" rx="25" ry="9.5" transform="rotate(32 32 32)" opacity=".45"/><circle cx="32" cy="32" r="6.5" fill="currentColor" stroke="none"/></svg>
+            Part of Particles <span aria-hidden="true">↗</span>
           </a>
-          <a class="btn" href="#instruments">Inspect the 6 Modes</a>
         </div>
-        <div class="hero-metrics reveal-hero d4">
-          <div class="metric"><strong>6 Modes</strong><span>Codex to CAD</span></div>
-          <div class="metric"><strong>1 Core</strong><span>Rust Event Bus</span></div>
-          <div class="metric"><strong>4 Agents</strong><span>Claude · Codex · Gemini · Baryon</span></div>
-          <div class="metric"><strong>0 Electron</strong><span>Native WebKit + GPU</span></div>
+        <h1 class="hero-title">
+          <span class="hl"><span>One modal</span></span>
+          <span class="hl"><span>surface for</span></span>
+          <span class="hl"><span><em>every engineering</em></span></span>
+          <span class="hl"><span><em>instrument.</em></span></span>
+        </h1>
+        <div class="hero-foot">
+          <p class="hero-sub reveal-hero d3">
+            Proton replaces six fragmented apps with one native Rust workbench for macOS: Vim code editing, live Code Visualizer, Jupyter notebooks on Google Colab GPU/TPU, spreadsheets, SPICE circuits, formal logic proofs, parametric CAD, and multi-agent AI.
+          </p>
+          <div class="hero-actions reveal-hero d4">
+            <a class="btn primary magnetic" href="https://github.com/razeenwasif/Proton/releases" target="_blank" rel="noopener noreferrer">
+              Download Latest Release
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a class="btn" href="#instruments">Inspect the 6 Modes</a>
+          </div>
         </div>
       </div>
 
-      <div class="orbital-stage reveal-hero d2" id="orbital-stage" aria-label="Interactive proton orbital simulation">
-        <canvas id="orbital-canvas"></canvas>
-        <div class="orbital-overlay">
-          <span>CORE // <strong>proton-core</strong></span>
-          <span id="orbital-coords">r = 1.000 · θ = 0.00 rad</span>
+      <div class="wrap modeline reveal-hero d4" role="group" aria-label="Show a mode in the particle field">
+        <span class="ml-mode" id="ml-mode">NORMAL</span>
+        <span class="ml-file" id="ml-file">proton://core</span>
+        <div class="ml-modes">
+          <button type="button" data-hm="0" aria-pressed="true"><kbd>00</kbd>Core</button>
+          <button type="button" data-hm="1" aria-pressed="false"><kbd>01</kbd>Codex</button>
+          <button type="button" data-hm="2" aria-pressed="false"><kbd>02</kbd>Data</button>
+          <button type="button" data-hm="3" aria-pressed="false"><kbd>03</kbd>Excel</button>
+          <button type="button" data-hm="4" aria-pressed="false"><kbd>04</kbd>Circuit</button>
+          <button type="button" data-hm="5" aria-pressed="false"><kbd>05</kbd>Logic</button>
+          <button type="button" data-hm="6" aria-pressed="false"><kbd>06</kbd>CAD</button>
         </div>
+        <span class="ml-stat" id="ml-stat">particles</span>
       </div>
     </section>
+
+    <div class="wrap hero-metrics">
+      <div class="metric"><strong>6 Modes</strong><span>Codex to CAD</span></div>
+      <div class="metric"><strong>1 Core</strong><span>Rust Event Bus</span></div>
+      <div class="metric"><strong>4 Agents</strong><span>Claude · Codex · Gemini · Baryon</span></div>
+      <div class="metric"><strong>0 Electron</strong><span>Native WebKit + GPU</span></div>
+    </div>
   </main>
 
   <div class="ticker-wrap" aria-hidden="true">
@@ -1003,6 +1206,7 @@
                 </div>
                 <svg class="heap-svg" id="viz-heap-svg" viewBox="0 0 420 150" role="img" aria-label="Heap linked list visualization"></svg>
                 <div class="viz-narration" id="viz-narration"></div>
+                <table class="truth frame" id="viz-frame" aria-label="reverse() stack frame"></table>
               </div>
             </div>
           </div>
@@ -1022,13 +1226,14 @@ print(f"loss={state.loss:.4f} acc={state.acc:.2%}")</div>
                   <button class="btn sm primary" type="button" id="run-colab-cell">Run Cell ▶</button>
                   <span class="win-hint" id="colab-cell-status">Ready on colab-tpu-v5e</span>
                 </div>
+                <div class="cell-output" id="colab-output" aria-live="polite"></div>
               </div>
               <div class="panel-box">
                 <div class="panel-top">
                   <span>Training Convergence</span>
                   <span id="colab-epoch-metric">epoch 01 · loss 0.412</span>
                 </div>
-                <svg class="heap-svg" id="colab-chart-svg" viewBox="0 0 420 150" role="img" aria-label="Training loss chart"></svg>
+                <svg class="heap-svg tall" id="colab-chart-svg" viewBox="0 0 420 230" role="img" aria-label="Training loss chart"></svg>
               </div>
             </div>
           </div>
@@ -1059,7 +1264,7 @@ print(f"loss={state.loss:.4f} acc={state.acc:.2%}")</div>
                   <span>Formula Readout</span>
                   <span id="sheet-avg">avg = 0.87 ms</span>
                 </div>
-                <svg class="heap-svg" id="sheet-chart-svg" viewBox="0 0 420 150" role="img" aria-label="Spreadsheet bar chart"></svg>
+                <svg class="heap-svg tall" id="sheet-chart-svg" viewBox="0 0 420 230" role="img" aria-label="Spreadsheet bar chart"></svg>
               </div>
             </div>
           </div>
@@ -1077,13 +1282,14 @@ print(f"loss={state.loss:.4f} acc={state.acc:.2%}")</div>
                   <button class="step-pill on" type="button" id="sig-b">VIN_B = 1 (3.3V)</button>
                 </div>
                 <div class="viz-narration" id="circuit-readout">NAND gate driven with A=1, B=1 → pull-down network conducts → output node settles at 0.02V (LOW). Toggle either input switch.</div>
+                <table class="truth" id="circuit-truth" aria-label="NAND truth table"></table>
               </div>
               <div class="panel-box">
                 <div class="panel-top">
-                  <span>Oscilloscope Probe CH1</span>
+                  <span>Oscilloscope · CH1–CH3</span>
                   <span id="circuit-logic-state">Q = !(A &amp; B)</span>
                 </div>
-                <svg class="heap-svg" id="circuit-svg" viewBox="0 0 420 150" role="img" aria-label="NAND oscilloscope probe"></svg>
+                <canvas class="heap-svg viz-canvas" id="circuit-scope" role="img" aria-label="Oscilloscope traces for inputs A, B and the NAND output"></canvas>
               </div>
             </div>
           </div>
@@ -1097,14 +1303,16 @@ print(f"loss={state.loss:.4f} acc={state.acc:.2%}")</div>
                   <span class="badge rose">Click cells to toggle</span>
                 </div>
                 <div class="kmap-grid" id="kmap-grid"></div>
+                <dl class="cad-props" id="kmap-props"></dl>
               </div>
               <div class="panel-box">
                 <div class="panel-top">
                   <span>Minimized Boolean SOP</span>
-                  <span>Quine-McCluskey</span>
+                  <span id="kmap-count">4 minterms → 2 terms</span>
                 </div>
                 <div class="viz-narration" style="font-family:var(--mono);font-size:15px" id="kmap-expr">f(A,B,C) = A'B + AC'</div>
-                <div class="viz-narration">Proton’s Logic mode pairs truth tables, Karnaugh maps, SAT solvers, and Fitch-style natural deduction proofs with direct export to Circuit mode.</div>
+                <table class="truth truth-8" id="kmap-truth" aria-label="Truth table for f"></table>
+                <div class="viz-narration">Hover a term to see its group. Proton’s Logic mode pairs truth tables, Karnaugh maps, SAT solvers, and Fitch-style natural deduction proofs with direct export to Circuit mode.</div>
               </div>
             </div>
           </div>
@@ -1128,13 +1336,14 @@ bore center d = 18.0mm</div>
                   <button class="step-pill" type="button" data-cad-view="top">Top</button>
                   <button class="step-pill" type="button" data-cad-view="section">Section</button>
                 </div>
+                <dl class="cad-props" id="cad-props"></dl>
               </div>
               <div class="panel-box">
                 <div class="panel-top">
                   <span>Viewport Projection</span>
                   <span id="cad-view-label">ISO · Ø18.00 mm</span>
                 </div>
-                <svg class="heap-svg" id="cad-svg" viewBox="0 0 420 150" role="img" aria-label="Parametric CAD wireframe viewport"></svg>
+                <canvas class="heap-svg viz-canvas cad-canvas" id="cad-canvas" role="img" aria-label="Parametric CAD wireframe viewport; drag to orbit"></canvas>
               </div>
             </div>
           </div>
@@ -1229,6 +1438,7 @@ bore center d = 18.0mm</div>
         <a href="https://github.com/razeenwasif/Proton/releases" target="_blank" rel="noopener noreferrer">Releases</a>
         <a href="/status">Status</a>
         <a href="https://github.com/razeenwasif/Proton" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://particles-razeenwasif.web.app/#proton" target="_blank" rel="noopener">Particles family ↗</a>
       </div>
     </div>
   </footer>
@@ -1287,120 +1497,727 @@ bore center d = 18.0mm</div>
         });
       }
 
-      /* Hero Orbital Canvas */
-      const canvas = document.getElementById("orbital-canvas");
-      const stage = document.getElementById("orbital-stage");
-      const coords = document.getElementById("orbital-coords");
-      if (canvas instanceof HTMLCanvasElement && stage) {
+      /* Runs fn(dt, now) every frame while el is on screen (and only once with reduced motion). */
+      const onScreenLoop = (el, fn) => {
+        if (!el) return { kick() {} };
+        let visible = false, raf = 0, last = 0;
+        const frame = (now) => {
+          raf = 0;
+          const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+          last = now;
+          fn(dt, now / 1000);
+          if (visible && !reducedMotion) raf = requestAnimationFrame(frame);
+        };
+        const kick = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
+        if ("IntersectionObserver" in window) {
+          new IntersectionObserver((es) => {
+            visible = es[es.length - 1].isIntersecting;
+            if (visible) kick();
+          }, { rootMargin: "80px" }).observe(el);
+        } else { visible = true; kick(); }
+        return { kick };
+      };
+      const fitCanvas = (canvas, box, cap = 2) => {
+        const dpr = Math.min(window.devicePixelRatio || 1, cap);
+        const w = box.clientWidth, h = box.clientHeight;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
         const ctx = canvas.getContext("2d");
-        let pointerX = 0;
-        let pointerY = 0;
-        let t = 0;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      };
 
-        stage.addEventListener("pointermove", (e) => {
-          const r = stage.getBoundingClientRect();
-          pointerX = ((e.clientX - r.left) / r.width - 0.5) * 2;
-          pointerY = ((e.clientY - r.top) / r.height - 0.5) * 2;
-        });
-        stage.addEventListener("pointerleave", () => {
-          pointerX = 0;
-          pointerY = 0;
-        });
+      /* Hero: a field of GPU-drawn particles, each one a spring chasing a target. They gather into Proton's atom,
+         then stream from one instrument into the next: code, a training run, a sheet, scope traces, a K-map and a
+         CAD part. Move the pointer to push them, click to send a pulse, pick a mode in the modeline. */
+      const hero = document.getElementById("hero");
+      const field = document.getElementById("hero-field");
+      const hud = document.getElementById("hero-hud");
+      const dither = document.getElementById("hero-dither");
+      if (hero && field instanceof HTMLCanvasElement && hud instanceof HTMLCanvasElement && dither instanceof HTMLCanvasElement) {
+        const ACC = [236, 106, 136], COP = [226, 160, 127], INK = [243, 241, 237], LAV = [200, 196, 226], OK = [52, 211, 153], DIM = [94, 90, 104];
+        const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+        const MONO = "'JetBrains Mono', ui-monospace, Menlo, monospace";
+        const SERIF = "'Instrument Serif', Georgia, serif";
+        const MODES = [
+          { pill: "NORMAL", file: "proton://core", name: "CORE", tilt: 1 },
+          { pill: "CODEX", file: "reverse_list.c", name: "CODEX", tilt: 0.55 },
+          { pill: "DATA", file: "train_vit.ipynb", name: "DATA", tilt: 0.6 },
+          { pill: "EXCEL", file: "telemetry.xlsx", name: "EXCEL", tilt: 0.6 },
+          { pill: "CIRCUIT", file: "cmos_nand_probe.cir", name: "CIRCUIT", tilt: 0.6 },
+          { pill: "LOGIC", file: "f(A, B, C) · k-map", name: "LOGIC", tilt: 0.6 },
+          { pill: "CAD", file: "gimbal_bracket.pcad", name: "CAD", tilt: 0.5 },
+        ];
+        const M = MODES.length;
+        const narrow = () => hero.clientWidth < 900;
+        const N = window.innerWidth < 720 ? 15000 : (navigator.hardwareConcurrency || 8) <= 4 ? 22000 : 34000;
 
-        const drawOrbital = () => {
-          if (!ctx) return;
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const w = stage.clientWidth;
-          const h = stage.clientHeight;
-          if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-            canvas.width = Math.round(w * dpr);
-            canvas.height = Math.round(h * dpr);
+        let seed = 20261203;
+        const rnd = () => {
+          seed = (seed + 0x6d2b79f5) | 0;
+          let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+        const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
+
+        /* Formations drawn on a 960×640 sheet and sampled by brightness; 960 px spans 2.3 world units. */
+        const SW = 960, SH = 640, SC = 1.04;
+        const toW = (x, y) => [((x - SW / 2) / (SW / 2)) * SC, (-(y - SH / 2) / (SW / 2)) * SC];
+        const base = [], cols = [], flags = [], notes = [];
+        const sample = (draw, { depth = 0.04, flag } = {}) => {
+          const c = document.createElement("canvas");
+          c.width = SW; c.height = SH;
+          const g = c.getContext("2d", { willReadFrequently: true });
+          g.fillStyle = "#000"; g.fillRect(0, 0, SW, SH);
+          g.lineCap = "round"; g.lineJoin = "round"; g.textBaseline = "middle";
+          const anchors = draw(g) || [];
+          const d = g.getImageData(0, 0, SW, SH).data;
+          const cum = new Float64Array(SW * SH), at = new Uint32Array(SW * SH);
+          let n = 0, tot = 0;
+          for (let p = 0, k = 0; p < SW * SH; p++, k += 4) {
+            const m = Math.max(d[k], d[k + 1], d[k + 2]);
+            if (m > 22) { tot += m * m; cum[n] = tot; at[n++] = p; }
           }
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.clearRect(0, 0, w, h);
+          const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), fl = new Uint8Array(N);
+          for (let i = 0; i < N; i++) {
+            const r = rnd() * tot;
+            let lo = 0, hi = n - 1;
+            while (lo < hi) { const mid = (lo + hi) >> 1; if (cum[mid] < r) lo = mid + 1; else hi = mid; }
+            const p = at[lo], x = p % SW, y = (p / SW) | 0, k = p * 4;
+            const [wx, wy] = toW(x + rnd() - 0.5, y + rnd() - 0.5);
+            pos[i * 3] = wx; pos[i * 3 + 1] = wy; pos[i * 3 + 2] = (rnd() - 0.5) * depth;
+            const m = Math.max(d[k], d[k + 1], d[k + 2]) / 255, b = (0.45 + 0.55 * m) / Math.max(m, 0.01) / 255;
+            col[i * 3] = d[k] * b; col[i * 3 + 1] = d[k + 1] * b; col[i * 3 + 2] = d[k + 2] * b;
+            if (flag) fl[i] = flag(x, y, d[k], d[k + 1], d[k + 2]) ? 1 : 0;
+          }
+          return { pos, col, fl, anchors: anchors.map(([x, y, dx, dy, n, text]) => ({ at: [...toW(x, y), 0], dx, dy, n, text })) };
+        };
 
-          const cx = w / 2 + pointerX * 16;
-          const cy = h / 2 + pointerY * 16;
-          const R = Math.min(w, h) * 0.34;
+        /* 0 · the atom: a nucleus, three shells drawn like the logo, electrons with comet tails, a little dust */
+        const aType = new Uint8Array(N), aShell = new Uint8Array(N), aA = new Float32Array(N), aR = new Float32Array(N);
+        {
+          const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+          const shellCol = [ACC, COP, LAV];
+          for (let i = 0; i < N; i++) {
+            const u = rnd();
+            let c;
+            if (u < 0.17) {
+              aType[i] = 0;
+              const z = rnd() * 2 - 1, th = rnd() * 6.2832, q = Math.sqrt(1 - z * z), r = 0.3 * Math.pow(rnd(), 0.9);
+              pos[i * 3] = r * q * Math.cos(th); pos[i * 3 + 1] = r * z; pos[i * 3 + 2] = r * q * Math.sin(th);
+              const k = Math.min(1, r / 0.3 + 0.15);
+              c = [255 + (ACC[0] - 255) * k, 236 + (ACC[1] - 236) * k, 240 + (ACC[2] - 240) * k];
+            } else if (u < 0.24) {
+              aType[i] = 3;
+              const z = rnd() * 2 - 1, th = rnd() * 6.2832, q = Math.sqrt(1 - z * z), r = 1.25 + rnd() * 1.1;
+              pos[i * 3] = r * q * Math.cos(th); pos[i * 3 + 1] = r * z * 0.7; pos[i * 3 + 2] = r * q * Math.sin(th);
+              c = LAV.map((v) => v * (0.18 + rnd() * 0.2));
+            } else {
+              const s = i % 3;
+              aShell[i] = s;
+              if (rnd() < 0.13) {
+                aType[i] = 2;
+                aA[i] = Math.pow(rnd(), 1.8) * 1.3;
+                aR[i] = 1 + gauss() * 0.012 * (1 + aA[i] * 3);
+                const head = Math.max(0, 1 - aA[i] * 3);
+                c = shellCol[s].map((v) => (v + (255 - v) * head * 0.5) * (0.55 + 0.45 * head));
+              } else {
+                aType[i] = 1;
+                aA[i] = rnd() * 6.2832;
+                aR[i] = 1 + gauss() * 0.01;
+                c = shellCol[s].map((v) => v * 0.5);
+              }
+            }
+            col[i * 3] = c[0] / 255; col[i * 3 + 1] = c[1] / 255; col[i * 3 + 2] = c[2] / 255;
+          }
+          base[0] = pos; cols[0] = col; flags[0] = null;
+        }
+        const SHELL = [
+          { phi: -0.5236, sp: 1.25, ph: 0, flow: 0.1 },
+          { phi: 0.5236, sp: -1.0, ph: 2.1, flow: -0.08 },
+          { phi: 1.5708, sp: 0.8, ph: 4.2, flow: 0.06 },
+        ];
+        const TH = Math.acos(0.37), cTH = Math.cos(TH), sTH = Math.sin(TH);
+        const shellPoint = (s, a, r, t, out) => {
+          const phi = SHELL[s].phi + t * 0.04, c = Math.cos(a) * r, sn = Math.sin(a) * r;
+          const x1 = c, y1 = sn * cTH, z1 = sn * sTH, cp = Math.cos(phi), sp = Math.sin(phi);
+          out[0] = x1 * cp - y1 * sp; out[1] = x1 * sp + y1 * cp; out[2] = z1;
+          return out;
+        };
+        notes[0] = [
+          { at: () => [0, 0, 0], dx: 150, dy: -150, n: "01", text: "Rust core · one event bus" },
+          { at: (t) => shellPoint(0, SHELL[0].ph + t * SHELL[0].sp, 1, t, [0, 0, 0]), dx: 120, dy: 90, n: "02", text: "Four agents in orbit" },
+        ];
 
-          /* Subtle outer measurement ring */
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.arc(cx, cy, R * 1.16, 0, Math.PI * 2);
-          ctx.stroke();
+        /* 6 · CAD: the bracket from the CAD pane, as 3D edges (mm / 30) */
+        const buildCad = () => {
+          const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+          const W = 32 / 35, Dp = 21 / 35, F = 6 / 35, H = 12 / 35, BR = 9 / 35;
+          const outline = (u) => {
+            // perimeter of the rounded rectangle, u in [0,1)
+            const sx = 2 * (W - F), sz = 2 * (Dp - F), arc = (Math.PI / 2) * F, L = 2 * sx + 2 * sz + 4 * arc;
+            let s = u * L;
+            const segs = [
+              [sx, (q) => [-W + F + q, Dp]], [arc, (q) => { const a = Math.PI / 2 - q / F; return [W - F + Math.cos(a) * F, Dp - F + Math.sin(a) * F]; }],
+              [sz, (q) => [W, Dp - F - q]], [arc, (q) => { const a = -q / F; return [W - F + Math.cos(a) * F, -Dp + F + Math.sin(a) * F]; }],
+              [sx, (q) => [W - F - q, -Dp]], [arc, (q) => { const a = -Math.PI / 2 - q / F; return [-W + F + Math.cos(a) * F, -Dp + F + Math.sin(a) * F]; }],
+              [sz, (q) => [-W, -Dp + F + q]], [arc, (q) => { const a = Math.PI - q / F; return [-W + F + Math.cos(a) * F, Dp - F + Math.sin(a) * F]; }],
+            ];
+            for (const [len, f] of segs) { if (s <= len) return f(s); s -= len; }
+            return [-W + F, Dp];
+          };
+          const put = (i, x, y, z, c, b) => {
+            pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+            col[i * 3] = (c[0] / 255) * b; col[i * 3 + 1] = (c[1] / 255) * b; col[i * 3 + 2] = (c[2] / 255) * b;
+          };
+          const j = () => gauss() * 0.006;
+          for (let i = 0; i < N; i++) {
+            const u = rnd();
+            if (u < 0.26) { const [x, z] = outline(rnd()); put(i, x + j(), H / 2 + j(), z + j(), ACC, 1); }
+            else if (u < 0.38) { const [x, z] = outline(rnd()); put(i, x + j(), -H / 2 + j(), z + j(), ACC, 0.5); }
+            else if (u < 0.45) {
+              const k = (rnd() * 4) | 0, sx = k & 1 ? 1 : -1, sz = k & 2 ? 1 : -1;
+              const a = Math.PI / 4, x = sx * (W - F + Math.cos(a) * F), z = sz * (Dp - F + Math.sin(a) * F);
+              put(i, x + j(), (rnd() - 0.5) * H, z + j(), INK, 0.45);
+            } else if (u < 0.58) { const a = rnd() * 6.2832; put(i, Math.cos(a) * BR + j(), H / 2 + j(), Math.sin(a) * BR + j(), COP, 1); }
+            else if (u < 0.64) { const a = rnd() * 6.2832; put(i, Math.cos(a) * BR + j(), -H / 2 + j(), Math.sin(a) * BR + j(), COP, 0.45); }
+            else if (u < 0.68) { const a = ((rnd() * 4) | 0) * (Math.PI / 2); put(i, Math.cos(a) * BR + j(), (rnd() - 0.5) * H, Math.sin(a) * BR + j(), COP, 0.4); }
+            else if (u < 0.84) {
+              let x, z;
+              do { x = (rnd() * 2 - 1) * W; z = (rnd() * 2 - 1) * Dp; } while (x * x + z * z < BR * BR * 1.1 || (Math.abs(x) > W - F && Math.abs(z) > Dp - F && (Math.abs(x) - W + F) ** 2 + (Math.abs(z) - Dp + F) ** 2 > F * F));
+              put(i, x, H / 2, z, ACC, 0.22);
+            } else {
+              const gx = Math.round((rnd() * 2 - 1) * 9) / 9 * 1.6, gz = (rnd() * 2 - 1) * 1.6;
+              const hor = rnd() < 0.5;
+              put(i, hor ? gz : gx, -H / 2 - 0.22, hor ? gx : gz, LAV, 0.16 * (1 - Math.min(1, Math.hypot(gx, gz) / 1.8)));
+            }
+          }
+          base[6] = pos; cols[6] = col; flags[6] = null;
+          notes[6] = [
+            { at: [BR * 0.71, H / 2, -BR * 0.71], dx: 150, dy: -130, n: "01", text: "Bore Ø18 mm, parametric" },
+            { at: [W, -H / 2, -Dp + F], dx: 40, dy: 190, n: "02", text: "B-rep · 28.83 cm³ · Al 6061" },
+          ];
+        };
+        buildCad();
 
-          /* Three tilted electron orbitals */
-          const angles = [-Math.PI / 6, Math.PI / 6, Math.PI / 2];
-          angles.forEach((tilt, idx) => {
-            const rot = tilt + pointerX * 0.08 * (idx - 1);
-            ctx.save();
-            ctx.translate(cx, cy);
-            ctx.rotate(rot);
-            ctx.strokeStyle = idx === 0 ? "rgba(236, 106, 136, 0.55)" : "rgba(255, 255, 255, 0.22)";
-            ctx.lineWidth = idx === 0 ? 1.5 : 1.15;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, R, R * 0.36, 0, 0, Math.PI * 2);
-            ctx.stroke();
+        const buildSheets = () => {
+          /* 1 · Codex: the C reverse() from the Codex pane, Vim cursor on line 4 */
+          {
+            const s = sample((g) => {
+              const CODE = ["Node* reverse(Node *head) {", "  Node *prev = NULL, *cur = head;", "  while (cur != NULL) {", "    Node *next = cur->next;", "    cur->next = prev;", "    prev = cur;", "    cur = next;", "  }", "  return prev;", "}"];
+              g.font = `500 28px ${MONO}`;
+              const cw = g.measureText("M").width, lh = 50, y0 = (SH - CODE.length * lh) / 2 + lh / 2, x0 = (SW - 33 * cw) / 2 + 26;
+              g.fillStyle = css(ACC, 0.13); g.fillRect(x0 - 70, y0 + 3 * lh - 22, 33 * cw + 90, 44);
+              CODE.forEach((line, li) => {
+                const y = y0 + li * lh;
+                g.fillStyle = css(DIM, 0.9); g.textAlign = "right"; g.fillText(String(li + 1), x0 - 30, y); g.textAlign = "left";
+                let x = x0;
+                for (const m of line.matchAll(/(Node|while|return)|(NULL)|([{}();*,=!<>-]+)|([^{}();*,=!<>\s-]+|\s+)/g)) {
+                  g.fillStyle = m[1] ? css(ACC) : m[2] ? css(COP) : m[3] ? css([150, 146, 160]) : css(INK, 0.92);
+                  g.fillText(m[0], x, y); x += g.measureText(m[0]).width;
+                }
+              });
+              const cy = y0 + 3 * lh, cx = x0 + 4 * cw;
+              g.fillStyle = css(ACC); g.fillRect(cx, cy - 18, cw, 36);
+              g.fillStyle = "#000"; g.fillText("N", cx, cy);
+              return [[cx + cw / 2, cy, 170, -150, "01", "Vim motions, LSP underneath"], [x0 + 14 * cw, y0 + 8 * lh, 150, 90, "02", "Live code visualizer"]];
+            }, { depth: 0.05 });
+            base[1] = s.pos; cols[1] = s.col; flags[1] = null; notes[1] = s.anchors;
+          }
+          /* 2 · Data: the training run from the Data pane */
+          {
+            const loss = [0.412, 0.295, 0.218, 0.164, 0.119, 0.088], acc = [0.61, 0.72, 0.8, 0.86, 0.9, 0.93];
+            const s = sample((g) => {
+              const X = (i) => 150 + i * 136, B = 540, YL = (v) => B - (v / 0.45) * 400, YA = (v) => B - v * 420;
+              g.strokeStyle = css(DIM, 0.55); g.lineWidth = 2;
+              g.setLineDash([3, 12]);
+              for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(120, B - k * 100); g.lineTo(860, B - k * 100); g.stroke(); }
+              g.setLineDash([]);
+              g.beginPath(); g.moveTo(120, 90); g.lineTo(120, B); g.lineTo(860, B); g.stroke();
+              g.beginPath(); loss.forEach((v, i) => (i ? g.lineTo(X(i), YL(v)) : g.moveTo(X(i), YL(v)))); g.lineTo(X(5), B); g.lineTo(X(0), B); g.closePath();
+              g.fillStyle = css(ACC, 0.11); g.fill();
+              for (let k = 0; k < 420; k++) {
+                const f = rnd() * 5, i = Math.floor(f), v = loss[i] + (loss[i + 1] - loss[i]) * (f - i);
+                g.fillStyle = css(ACC, 0.55); g.fillRect(X(0) + f * 136 + gauss() * 4, YL(v) + gauss() * 22, 2.4, 2.4);
+              }
+              const curve = (pts, Y, c) => {
+                g.strokeStyle = css(c); g.lineWidth = 5; g.beginPath();
+                pts.forEach((v, i) => (i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)))); g.stroke();
+                pts.forEach((v, i) => { g.fillStyle = css(c); g.beginPath(); g.arc(X(i), Y(v), i === 5 ? 12 : 8, 0, 7); g.fill(); });
+              };
+              curve(acc, YA, COP); curve(loss, YL, ACC);
+              g.font = `500 22px ${MONO}`; g.fillStyle = css(DIM);
+              loss.forEach((_, i) => { g.textAlign = "center"; g.fillText(`e${i + 1}`, X(i), B + 34); });
+              g.textAlign = "left"; g.fillStyle = css(ACC); g.fillText("● loss", 150, 70); g.fillStyle = css(COP); g.fillText("● acc", 280, 70);
+              return [[X(5), YL(0.088), 120, 120, "01", "loss 0.088 · acc 93%"], [X(1), YA(0.72), -130, -150, "02", "Jupyter on Colab GPU / TPU"]];
+            });
+            base[2] = s.pos; cols[2] = s.col; flags[2] = null; notes[2] = s.anchors;
+          }
+          /* 3 · Excel: the telemetry sheet and its chart */
+          {
+            const s = sample((g) => {
+              const rows = [["", "A  stage", "B  ms"], ["1", "Parse AST", "1.4"], ["2", "Vim Motion", "0.8"], ["3", "GPU Glyph", "0.9"], ["4", "=SUM(B1:B3)", "3.1"]];
+              const cx = [70, 120, 380, 500], ry = (r) => 140 + r * 76;
+              g.strokeStyle = css(DIM, 0.8); g.lineWidth = 2;
+              for (let r = 0; r <= 5; r++) { g.beginPath(); g.moveTo(cx[0], ry(r) - 38); g.lineTo(cx[3], ry(r) - 38); g.stroke(); }
+              cx.forEach((x) => { g.beginPath(); g.moveTo(x, ry(0) - 38); g.lineTo(x, ry(5) - 38); g.stroke(); });
+              g.font = `500 26px ${MONO}`;
+              rows.forEach((row, r) => {
+                g.fillStyle = css(r ? DIM : [150, 146, 160]); g.textAlign = "center"; g.fillText(row[0], 95, ry(r));
+                g.textAlign = "left"; g.fillStyle = r ? css(INK, 0.9) : css([150, 146, 160]); g.fillText(row[1], 136, ry(r));
+                g.textAlign = "right"; g.fillStyle = r === 4 ? css(ACC) : r ? css(INK) : css([150, 146, 160]); g.fillText(row[2], 484, ry(r));
+              });
+              g.strokeStyle = css(ACC); g.lineWidth = 5; g.strokeRect(380, ry(4) - 38, 120, 76);
+              const vals = [1.4, 0.8, 0.9], b = 520, max = 1.6;
+              vals.forEach((v, k) => {
+                const x = 590 + k * 110, h = (v / max) * 330;
+                g.fillStyle = css(k === 1 ? OK : ACC, 0.9); g.fillRect(x, b - h, 74, h);
+                g.fillStyle = css(INK); g.textAlign = "center"; g.fillText(String(v), x + 37, b - h - 26);
+                g.fillStyle = css(DIM); g.fillText(`B${k + 1}`, x + 37, b + 32);
+              });
+              const avg = b - (1.0333 / max) * 330;
+              g.strokeStyle = css(COP); g.lineWidth = 3; g.setLineDash([10, 9]); g.beginPath(); g.moveTo(570, avg); g.lineTo(900, avg); g.stroke(); g.setLineDash([]);
+              g.strokeStyle = css(DIM, 0.8); g.lineWidth = 2; g.beginPath(); g.moveTo(570, b); g.lineTo(900, b); g.stroke();
+              return [[500, ry(4), 150, 120, "01", "=SUM(B1:B3), recalculated live"], [900, avg, 40, -170, "02", "avg 1.03 ms"]];
+            });
+            base[3] = s.pos; cols[3] = s.col; flags[3] = null; notes[3] = s.anchors;
+          }
+          /* 4 · Circuit: A, B and the NAND output as scope traces that scroll */
+          {
+            const s = sample((g) => {
+              const x0 = 150, x1 = 910, slot = (x1 - x0) / 8;
+              const A = [0, 0, 1, 1, 0, 0, 1, 1], Bv = [0, 1, 0, 1, 0, 1, 0, 1], O = A.map((a, i) => (a && Bv[i] ? 0 : 1));
+              const lanes = [[A, 150, [205, 200, 220], "A"], [Bv, 320, [205, 200, 220], "B"], [O, 490, OK, "OUT"]];
+              g.strokeStyle = css(DIM, 0.45); g.lineWidth = 2; g.setLineDash([3, 10]);
+              for (let k = 0; k <= 8; k++) { g.beginPath(); g.moveTo(x0 + k * slot, 80); g.lineTo(x0 + k * slot, 570); g.stroke(); }
+              g.setLineDash([]);
+              g.font = `500 26px ${MONO}`; g.textAlign = "right";
+              for (const [bits, y, c, label] of lanes) {
+                g.fillStyle = css(DIM); g.fillText(label, 118, y);
+                g.strokeStyle = css(c); g.lineWidth = 5; g.beginPath();
+                bits.forEach((b, i) => {
+                  const yy = y + (b ? -52 : 52), xa = x0 + i * slot;
+                  if (i === 0) g.moveTo(xa, yy); else g.lineTo(xa, yy);
+                  g.lineTo(xa + slot, yy);
+                });
+                g.stroke();
+              }
+              return [[x0 + 7.5 * slot, 438, -60, 120, "01", "VOUT 3.29 V · NAND, transient"], [x0 + 2 * slot, 98, -120, -110, "02", "SPICE inputs, toggled live"]];
+            }, { flag: (x, y, r, gg, b) => x > 140 && Math.max(r, gg, b) > 120 });
+            base[4] = s.pos; cols[4] = s.col; flags[4] = s.fl; notes[4] = s.anchors;
+          }
+          /* 5 · Logic: the K-map, its two groups and the minimized SOP */
+          {
+            const s = sample((g) => {
+              const cw = 150, ch = 118, gap = 14, x0 = 205, y0 = 120;
+              const cellX = (c) => x0 + c * (cw + gap), cellY = (r) => y0 + r * (ch + gap);
+              const ones = { "0,2": 1, "0,3": 1, "1,0": 1, "1,3": 1 }, mt = [[0, 1, 3, 2], [4, 5, 7, 6]];
+              g.font = `500 24px ${MONO}`; g.fillStyle = css(DIM); g.textAlign = "center";
+              ["00", "01", "11", "10"].forEach((t, c) => g.fillText(t, cellX(c) + cw / 2, y0 - 34));
+              g.fillText("A\\BC", x0 - 60, y0 - 34);
+              ["0", "1"].forEach((t, r) => g.fillText(t, x0 - 50, cellY(r) + ch / 2));
+              const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+              for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) {
+                const one = ones[`${r},${c}`];
+                rr(cellX(c), cellY(r), cw, ch, 14);
+                if (one) { g.fillStyle = css(ACC, 0.12); g.fill(); }
+                g.strokeStyle = one ? css(ACC, 0.9) : css(DIM, 0.7); g.lineWidth = one ? 3 : 2; g.stroke();
+                g.font = `600 48px ${MONO}`; g.fillStyle = one ? css(INK) : css(DIM, 0.8);
+                g.fillText(one ? "1" : "0", cellX(c) + cw / 2, cellY(r) + ch / 2 - 8);
+                g.font = `500 18px ${MONO}`; g.fillStyle = css(DIM); g.fillText(`m${mt[r][c]}`, cellX(c) + cw / 2, cellY(r) + ch - 22);
+              }
+              g.lineWidth = 5; g.strokeStyle = css(ACC);
+              rr(cellX(2) - 9, cellY(0) - 9, 2 * cw + gap + 18, ch + 18, 22); g.stroke();
+              g.strokeStyle = css(COP); g.setLineDash([16, 10]);
+              rr(cellX(0) - 9, cellY(1) - 9, cw + 18, ch + 18, 22); g.stroke();
+              rr(cellX(3) - 9, cellY(1) - 9, cw + 18, ch + 18, 22); g.stroke();
+              g.setLineDash([]);
+              g.font = `italic 64px ${SERIF}`; g.textAlign = "left";
+              const parts = [["f = ", INK], ["AC′", COP], [" + ", INK], ["A′B", ACC]];
+              let w = 0; parts.forEach(([t]) => (w += g.measureText(t).width));
+              let x = SW / 2 - w / 2;
+              parts.forEach(([t, c]) => { g.fillStyle = css(c); g.fillText(t, x, 520); x += g.measureText(t).width; });
+              return [[cellX(3) + cw + 9, cellY(0) + 10, 70, -100, "01", "K-map → minimal SOP"], [SW / 2 + w / 2, 520, 60, 70, "02", "Exports gates to Circuit mode"]];
+            });
+            base[5] = s.pos; cols[5] = s.col; flags[5] = null; notes[5] = s.anchors;
+          }
+        };
 
-            /* Orbiting electron node */
-            const phase = t * (0.9 + idx * 0.25) + idx * 2.1;
-            const ex = Math.cos(phase) * R;
-            const ey = Math.sin(phase) * R * 0.36;
-            ctx.fillStyle = idx === 0 ? "#ec6a88" : idx === 1 ? "#e2a07f" : "#f3f1ed";
-            ctx.beginPath();
-            ctx.arc(ex, ey, 4.2, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+        /* WebGL: one additive point sprite per particle */
+        const gl = field.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: "high-performance" });
+        let prog = null, bufPos = null, bufCol = null;
+        const P = new Float32Array(N * 4), V = new Float32Array(N * 3), C = new Float32Array(N * 3), K = new Float32Array(N);
+        const swAt = new Float32Array(N), kicked = new Uint8Array(N);
+        if (gl) {
+          const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+          prog = gl.createProgram();
+          gl.attachShader(prog, sh(gl.VERTEX_SHADER, `
+            attribute vec4 aPos; attribute vec3 aCol; attribute float aSize;
+            uniform vec2 uRes, uC; uniform float uS, uD, uDpr, uGain;
+            varying vec3 vCol; varying float vA;
+            void main() {
+              float f = uD / (uD - aPos.z);
+              vec2 sp = uC + vec2(aPos.x, -aPos.y) * uS * f;
+              gl_Position = vec4(sp.x / uRes.x * 2. - 1., 1. - sp.y / uRes.y * 2., 0., 1.);
+              float hot = clamp(aPos.w * .3, 0., 1.);
+              gl_PointSize = aSize * uDpr * f * (1. + hot * .5);
+              vCol = mix(aCol, vec3(1., .9, .93), hot * .65);
+              vA = uGain * clamp(.4 + (f - .8) * 1.6, .28, 1.25);
+            }`));
+          gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `
+            precision mediump float; varying vec3 vCol; varying float vA;
+            void main() {
+              float r = length(gl_PointCoord - .5);
+              float a = smoothstep(.5, .0, r); a *= a;
+              gl_FragColor = vec4(vCol * a * vA, a * vA);
+            }`));
+          gl.linkProgram(prog);
+          if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) prog = null;
+        }
+        if (prog) {
+          gl.useProgram(prog);
+          const size = new Float32Array(N);
+          for (let i = 0; i < N; i++) size[i] = rnd() < 0.015 ? 3.4 : 1.25 + rnd() * 1.35;
+          const attr = (name, data, n, usage) => {
+            const b = gl.createBuffer(), loc = gl.getAttribLocation(prog, name);
+            gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, usage);
+            gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0);
+            return b;
+          };
+          bufPos = attr("aPos", P, 4, gl.DYNAMIC_DRAW);
+          bufCol = attr("aCol", C, 3, gl.DYNAMIC_DRAW);
+          attr("aSize", size, 1, gl.STATIC_DRAW);
+          gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+          gl.disable(gl.DEPTH_TEST);
+        }
+        const U = prog ? Object.fromEntries(["uRes", "uC", "uS", "uD", "uDpr", "uGain"].map((n) => [n, gl.getUniformLocation(prog, n)])) : {};
+
+        /* the particles start as a wide cloud and fall into the atom */
+        for (let i = 0; i < N; i++) {
+          const z = rnd() * 2 - 1, th = rnd() * 6.2832, q = Math.sqrt(1 - z * z), r = 2.2 + rnd() * 2.6;
+          P[i * 4] = r * q * Math.cos(th) * 1.3; P[i * 4 + 1] = r * z * 0.8; P[i * 4 + 2] = r * q * Math.sin(th) * 0.5;
+          K[i] = 22 * (0.55 + rnd() * 0.9);
+          C[i * 3] = 0.3; C[i * 3 + 1] = 0.28; C[i * 3 + 2] = 0.34;
+          swAt[i] = 0.15 + rnd() * 1.1 + Math.hypot(P[i * 4], P[i * 4 + 1]) * 0.12;
+        }
+
+        /* layout: the field sits right of the words on wide screens, above them on narrow ones */
+        let W = 0, H = 0, cx = 0, cy = 0, S = 1, dpr = 1;
+        const D = 4;
+        const drawDither = () => {
+          const g = dither.getContext("2d"), dd = Math.min(window.devicePixelRatio || 1, 2);
+          dither.width = Math.round(W * dd); dither.height = Math.round(H * dd);
+          g.setTransform(dd, 0, 0, dd, 0, 0);
+          g.clearRect(0, 0, W, H);
+          // stars
+          const keep = seed; seed = 7;
+          for (let k = 0; k < (W * H) / 5200; k++) { g.fillStyle = `rgba(230,226,240,${0.08 + rnd() * 0.3})`; g.fillRect(rnd() * W, rnd() * H, 1, 1); }
+          seed = keep;
+          // Proton's dithered disc, as in Particles: solid at the top, falling apart into a Bayer pattern below
+          const R = S * (narrow() ? 0.6 : 0.56), dx = cx - S * (narrow() ? 0.62 : 0.7), dy = cy - S * (narrow() ? 0.55 : 0.74), cell = narrow() ? 3 : 4;
+          const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+          g.fillStyle = "#3f0d1c";
+          for (let y = dy - R; y < dy + R; y += cell) {
+            const t = (y - (dy - R)) / (2 * R), v = 1 - Math.min(1, Math.max(0, (t - 0.42) / 0.58)) ** 0.9;
+            for (let x = dx - R; x < dx + R; x += cell) {
+              const ex = x + cell / 2 - dx, ey = y + cell / 2 - dy;
+              if (ex * ex + ey * ey > R * R) continue;
+              const bx = Math.round(x / cell) & 3, by = Math.round(y / cell) & 3;
+              if (v * 16 > bayer[by * 4 + bx] + 0.5) g.fillRect(Math.round(x), Math.round(y), cell - (v > 0.97 ? 0 : 1), cell - (v > 0.97 ? 0 : 1));
+            }
+          }
+        };
+        const layout = () => {
+          W = hero.clientWidth; H = hero.clientHeight; dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (narrow()) { S = Math.min(W * 0.36, 290); cx = W / 2; cy = 70 + S * 1.32; }
+          else { S = Math.min(W * 0.245, H * 0.34, 330); cx = Math.min(W * 0.7, W - S * 1.28); cy = H * 0.4; }
+          field.width = Math.round(W * dpr); field.height = Math.round(H * dpr);
+          hud.width = Math.round(W * dpr); hud.height = Math.round(H * dpr);
+          if (gl) gl.viewport(0, 0, field.width, field.height);
+          drawDither();
+        };
+        layout();
+        let lastW = W, lastH = H;
+        window.addEventListener("resize", () => {
+          if (hero.clientWidth !== lastW || Math.abs(hero.clientHeight - lastH) > 120) { lastW = hero.clientWidth; lastH = hero.clientHeight; layout(); loop.kick(); }
+        });
+
+        /* modes: autoplay walks them; the modeline picks one and holds it for a while */
+        const btns = [...document.querySelectorAll("[data-hm]")];
+        const mlMode = document.getElementById("ml-mode"), mlFile = document.getElementById("ml-file"), mlStat = document.getElementById("ml-stat");
+        let mode = 0, prev = -1, T = 0, modeAt = 0, holdUntil = 0, ready = false, energy = 0, bursts = [];
+        const HOLD = 5.6;
+        const setMode = (m, user) => {
+          if (!ready && m !== 0) return;
+          if (m === mode && prev !== -1) return;
+          prev = mode; mode = m; modeAt = T;
+          if (user) holdUntil = T + 14;
+          for (let i = 0; i < N; i++) { swAt[i] = reducedMotion ? T : T + (P[i * 4] + 1.6) * 0.16 + rnd() * 0.32; kicked[i] = 0; }
+          btns.forEach((b, k) => { b.setAttribute("aria-pressed", String(k === m)); b.style.setProperty("--p", "0"); });
+          if (mlMode) mlMode.textContent = MODES[m].pill;
+          if (mlFile) mlFile.textContent = MODES[m].file;
+          loop.kick();
+        };
+        btns.forEach((b) => b.addEventListener("click", () => setMode(Number(b.dataset.hm), true)));
+        if (mlStat) mlStat.textContent = `${N.toLocaleString("en-US")} particles`;
+
+        /* pointer: push particles aside; click (not on a control) to send a pulse */
+        const ptr = { on: false, x: 0, y: 0, nx: 0, ny: 0 };
+        hero.addEventListener("pointermove", (e) => {
+          if (e.pointerType === "touch") return;
+          const r = hero.getBoundingClientRect();
+          ptr.on = true; ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top;
+          ptr.nx = Math.max(-1, Math.min(1, (ptr.x - cx) / (W * 0.5)));
+          ptr.ny = Math.max(-1, Math.min(1, (ptr.y - cy) / (H * 0.5)));
+          if (reducedMotion) return;
+          loop.kick();
+        });
+        hero.addEventListener("pointerleave", () => { ptr.on = false; });
+        hero.addEventListener("click", (e) => {
+          if (e.target instanceof Element && e.target.closest("a, button")) return;
+          const r = hero.getBoundingClientRect(), bx = (e.clientX - r.left - cx) / S, by = -(e.clientY - r.top - cy) / S;
+          if (Math.hypot(bx, by) > 2.2) return;
+          energy = 1;
+          bursts.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: T });
+          if (reducedMotion) return;
+          for (let i = 0; i < N; i++) {
+            const dx = P[i * 4] - bx, dy = P[i * 4 + 1] - by, d = Math.hypot(dx, dy) + 1e-4;
+            if (d < 1.7) { const k = (1 - d / 1.7) ** 2 * 7.5; V[i * 3] += (dx / d) * k; V[i * 3 + 1] += (dy / d) * k; V[i * 3 + 2] += (rnd() - 0.5) * k; }
+          }
+          loop.kick();
+        });
+
+        /* per-frame state shared by the sim and the HUD */
+        let yawC = 0, pitC = 0, cyaw = 0, ringRot = 0, glow = 0, fps = 60, fpsT = 0, settled = 0;
+        const rot = MODES.map(() => new Float32Array(4)), cad = { cy: 1, sy: 0, cp: 1, sp: 0 }, tmp = [0, 0, 0];
+        const camera = (x, y, z, f, out) => {
+          const r = rot[f], x1 = x * r[0] + z * r[1], z1 = -x * r[1] + z * r[0];
+          out[0] = x1; out[1] = y * r[2] - z1 * r[3]; out[2] = y * r[3] + z1 * r[2];
+          return out;
+        };
+        const project = (p) => { const f = D / (D - p[2]); return [cx + p[0] * S * f, cy - p[1] * S * f]; };
+        const target = (i, f, t, out) => {
+          if (f === 0) {
+            const ty = aType[i];
+            if (ty === 1 || ty === 2) {
+              const s = aShell[i], sh = SHELL[s];
+              const a = ty === 1 ? aA[i] + t * sh.flow : sh.ph + t * sh.sp - aA[i] * Math.sign(sh.sp);
+              shellPoint(s, a, aR[i] * (1 + energy * 0.25), t, out);
+            } else {
+              const B = base[0], k = ty === 0 ? 1 + 0.05 * Math.sin(t * 2.1 + i) + energy * 0.7 : 1;
+              out[0] = B[i * 3] * k; out[1] = B[i * 3 + 1] * k; out[2] = B[i * 3 + 2] * k;
+              if (ty === 3) { const c = Math.cos(t * 0.05), s = Math.sin(t * 0.05), x = out[0]; out[0] = x * c + out[2] * s; out[2] = -x * s + out[2] * c; }
+            }
+            return out;
+          }
+          const B = base[f];
+          let x = B[i * 3], y = B[i * 3 + 1], z = B[i * 3 + 2];
+          if (f === 4 && flags[4][i]) {
+            const x0 = toW(150, 0)[0], per = ((910 - 150) / (SW / 2)) * SC;
+            x = x0 + ((((x - x0 - t * 0.2) % per) + per) % per);
+          } else if (f === 6) {
+            const x1 = x * cad.cy + z * cad.sy, z1 = -x * cad.sy + z * cad.cy;
+            x = x1; const y1 = y * cad.cp - z1 * cad.sp; z = y * cad.sp + z1 * cad.cp; y = y1;
+          }
+          out[0] = x; out[1] = y; out[2] = z;
+          return out;
+        };
+
+        const step = (dt) => {
+          const still = reducedMotion;
+          T += dt;
+          energy = Math.max(0, energy - dt * 1.6);
+          const tx = ptr.on ? ptr.nx : 0, ty = ptr.on ? ptr.ny : 0;
+          const atomSway = mode === 0 ? Math.sin(T * 0.2) * 0.45 : 0;
+          yawC += (Math.sin(T * 0.17) * 0.18 + atomSway + tx * 0.34 - yawC) * Math.min(1, dt * 1.8);
+          pitC += (Math.sin(T * 0.11) * 0.07 + ty * 0.22 - pitC) * Math.min(1, dt * 1.8);
+          MODES.forEach((m, k) => { const r = rot[k]; r[0] = Math.cos(yawC * m.tilt); r[1] = Math.sin(yawC * m.tilt); r[2] = Math.cos(pitC * m.tilt); r[3] = Math.sin(pitC * m.tilt); });
+          cyaw = 0.5 + T * 0.32;
+          cad.cy = Math.cos(cyaw); cad.sy = Math.sin(cyaw); cad.cp = Math.cos(0.6); cad.sp = Math.sin(0.6);
+          if (!still && ready && T > holdUntil && T - modeAt > HOLD) setMode((mode + 1) % M, false);
+          const active = btns[mode];
+          if (active) active.style.setProperty("--p", still || T < holdUntil ? "0" : String(Math.min(1, (T - modeAt) / HOLD)));
+
+          const mx = ptr.on ? (ptr.x - cx) / S : 99, my = ptr.on ? -(ptr.y - cy) / S : 99, R2 = 0.11;
+          const cl = Math.min(1, dt * 3.2);
+          let moving = 0;
+          for (let i = 0; i < N; i++) {
+            const f = T >= swAt[i] ? mode : prev;
+            const i3 = i * 3, i4 = i * 4;
+            if (f < 0) { P[i4 + 3] = 0; continue; }
+            if (f === mode && !kicked[i]) {
+              kicked[i] = 1;
+              if (!still && prev >= 0) { V[i3] += (rnd() - 0.5) * 1.6; V[i3 + 1] += (rnd() - 0.5) * 1.6 + 0.3; V[i3 + 2] += (rnd() - 0.5) * 2.2; }
+            }
+            target(i, f, T, tmp);
+            camera(tmp[0], tmp[1], tmp[2], f, tmp);
+            const Cf = cols[f];
+            C[i3] += (Cf[i3] - C[i3]) * cl; C[i3 + 1] += (Cf[i3 + 1] - C[i3 + 1]) * cl; C[i3 + 2] += (Cf[i3 + 2] - C[i3 + 2]) * cl;
+            if (still) { P[i4] = tmp[0]; P[i4 + 1] = tmp[1]; P[i4 + 2] = tmp[2]; P[i4 + 3] = 0; C[i3] = Cf[i3]; C[i3 + 1] = Cf[i3 + 1]; C[i3 + 2] = Cf[i3 + 2]; continue; }
+            const px = P[i4], py = P[i4 + 1], pz = P[i4 + 2];
+            let vx = V[i3], vy = V[i3 + 1], vz = V[i3 + 2];
+            const k = K[i], dmp = 2 * Math.sqrt(k) * 0.6;
+            let ax = (tmp[0] - px) * k - vx * dmp, ay = (tmp[1] - py) * k - vy * dmp;
+            const az = (tmp[2] - pz) * k - vz * dmp;
+            const dx = px - mx, dy = py - my, d2 = dx * dx + dy * dy;
+            if (d2 < R2) {
+              const d = Math.sqrt(d2) + 1e-4, s = (1 - d2 / R2) * 46;
+              ax += (dx / d) * s - (dy / d) * s * 0.45; ay += (dy / d) * s + (dx / d) * s * 0.45;
+            }
+            vx += ax * dt; vy += ay * dt; vz += az * dt;
+            V[i3] = vx; V[i3 + 1] = vy; V[i3 + 2] = vz;
+            P[i4] = px + vx * dt; P[i4 + 1] = py + vy * dt; P[i4 + 2] = pz + vz * dt;
+            const sp2 = vx * vx + vy * vy + vz * vz;
+            P[i4 + 3] = Math.sqrt(sp2);
+            moving += sp2 > 0.02 ? 1 : 0;
+          }
+          settled = moving / N;
+
+          if (prog) {
+            gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.bindBuffer(gl.ARRAY_BUFFER, bufPos); gl.bufferSubData(gl.ARRAY_BUFFER, 0, P);
+            gl.bindBuffer(gl.ARRAY_BUFFER, bufCol); gl.bufferSubData(gl.ARRAY_BUFFER, 0, C);
+            gl.uniform2f(U.uRes, W, H); gl.uniform2f(U.uC, cx, cy); gl.uniform1f(U.uS, S); gl.uniform1f(U.uD, D);
+            gl.uniform1f(U.uDpr, dpr * (narrow() ? 0.85 : 1)); gl.uniform1f(U.uGain, narrow() ? 0.62 : 0.5);
+            gl.drawArrays(gl.POINTS, 0, N);
+          }
+          drawHud(dt);
+          if (dt > 0) { fps += (1 / dt - fps) * 0.05; fpsT += dt; }
+          if (mlStat && fpsT > 0.5) { fpsT = 0; mlStat.textContent = `${N.toLocaleString("en-US")} particles · ${Math.round(Math.min(fps, 120))} fps`; }
+        };
+
+        /* HUD: an instrument dial that turns to the active mode, callouts, a reticle, pulses */
+        const drawHud = (dt) => {
+          const g = hud.getContext("2d");
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          g.clearRect(0, 0, W, H);
+          const small = narrow(), Rr = S * 1.32, step = (Math.PI * 2) / M;
+          const goal = -mode * step;
+          let diff = ((goal - ringRot) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+          ringRot += diff * (reducedMotion ? 1 : Math.min(1, dt * 2.4));
+          const spin = ringRot + T * 0.012;
+          g.lineWidth = 1;
+          g.strokeStyle = "rgba(255,255,255,0.07)";
+          g.beginPath(); g.arc(cx, cy, Rr, 0, Math.PI * 2); g.stroke();
+          g.beginPath(); g.arc(cx, cy, Rr - 14, 0, Math.PI * 2); g.strokeStyle = "rgba(255,255,255,0.035)"; g.stroke();
+          for (let k = 0; k < 168; k++) {
+            const a = spin + (k / 168) * Math.PI * 2, major = k % 12 === 0, len = major ? 11 : 5;
+            g.strokeStyle = major ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.11)";
+            g.beginPath(); g.moveTo(cx + Math.cos(a) * Rr, cy + Math.sin(a) * Rr); g.lineTo(cx + Math.cos(a) * (Rr - len), cy + Math.sin(a) * (Rr - len)); g.stroke();
+          }
+          // the active sector, marked at nine o'clock
+          g.strokeStyle = css(ACC, 0.9); g.lineWidth = 2;
+          g.beginPath(); g.arc(cx, cy, Rr, Math.PI - step * 0.32, Math.PI + step * 0.32); g.stroke();
+          g.fillStyle = css(ACC);
+          g.beginPath(); g.moveTo(cx - Rr - 4, cy); g.lineTo(cx - Rr - 11, cy - 5); g.lineTo(cx - Rr - 11, cy + 5); g.fill();
+          if (!small) {
+            g.font = `500 10.5px ${MONO}`; g.textBaseline = "middle";
+            ["000", "090", "180", "270"].forEach((t, k) => {
+              const a = spin + k * (Math.PI / 2) - Math.PI / 2, x = cx + Math.cos(a) * (Rr - 26), y = cy + Math.sin(a) * (Rr - 26);
+              g.fillStyle = "rgba(94,90,104,0.7)"; g.textAlign = "center"; g.fillText(t, x, y);
+            });
+          }
+          // the nucleus glows while the atom is up
+          glow += ((mode === 0 && T > 0.8 ? 1 : 0) - glow) * Math.min(1, dt * 2.5) + (reducedMotion && mode === 0 ? 1 - glow : 0);
+          if (glow > 0.01) {
+            const q = project(camera(0, 0, 0, 0, [0, 0, 0])), r = S * (0.55 + energy * 0.5);
+            const gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], r);
+            gr.addColorStop(0, css(ACC, 0.2 * glow)); gr.addColorStop(0.35, css(ACC, 0.07 * glow)); gr.addColorStop(1, css(ACC, 0));
+            g.globalCompositeOperation = "lighter"; g.fillStyle = gr; g.fillRect(q[0] - r, q[1] - r, r * 2, r * 2); g.globalCompositeOperation = "source-over";
+          }
+          // callouts, once the swarm has mostly arrived
+          const age = T - modeAt;
+          const show = reducedMotion ? 1 : Math.max(0, Math.min(1, (age - 1.4) / 0.6));
+          if (show > 0.01 && notes[mode]) {
+            const list = small ? notes[mode].slice(0, 1) : notes[mode];
+            list.forEach((n, k) => {
+              const loc = typeof n.at === "function" ? n.at(T) : n.at.slice();
+              let p = loc;
+              if (mode === 6) { const x1 = p[0] * cad.cy + p[2] * cad.sy, z1 = -p[0] * cad.sy + p[2] * cad.cy; p = [x1, p[1] * cad.cp - z1 * cad.sp, p[1] * cad.sp + z1 * cad.cp]; }
+              const q = project(camera(p[0], p[1], p[2], mode, [0, 0, 0]));
+              const a = Math.max(0, Math.min(1, show * 1.4 - k * 0.3));
+              if (a <= 0) return;
+              const sc = small ? 0.55 : 1, ex = q[0] + n.dx * sc * 0.55, ey = q[1] + n.dy * sc;
+              let lx = q[0] + n.dx * sc;
+              g.font = "500 13px 'Plus Jakarta Sans', system-ui, sans-serif";
+              const tw = g.measureText(n.text).width + 30, right = n.dx >= 0;
+              lx = right ? Math.min(lx, W - tw - 14) : Math.max(lx, tw + 14);
+              g.strokeStyle = css(ACC, 0.65 * a); g.lineWidth = 1;
+              g.beginPath(); g.arc(q[0], q[1], 4.5, 0, Math.PI * 2); g.stroke();
+              g.fillStyle = css(ACC, a); g.beginPath(); g.arc(q[0], q[1], 1.6, 0, Math.PI * 2); g.fill();
+              g.beginPath(); g.moveTo(q[0] + Math.sign(ex - q[0]) * 4.5, q[1] + Math.sign(ey - q[1]) * 1); g.lineTo(ex, ey); g.lineTo(lx, ey); g.stroke();
+              g.textBaseline = "middle"; g.textAlign = right ? "left" : "right";
+              const tx0 = right ? lx + 8 : lx - 8;
+              g.font = `500 10.5px ${MONO}`; g.fillStyle = css(ACC, a);
+              g.fillText(n.n, tx0, ey - 1);
+              g.font = "500 13px 'Plus Jakarta Sans', system-ui, sans-serif"; g.fillStyle = css(INK, 0.92 * a);
+              g.fillText(n.text, right ? tx0 + 22 : tx0 - 22, ey - 1);
+            });
+          }
+          // reticle under the pointer
+          if (ptr.on && !small && Math.hypot(ptr.x - cx, ptr.y - cy) < Rr * 1.15) {
+            const r = Math.sqrt(0.11) * S;
+            g.strokeStyle = "rgba(255,255,255,0.16)"; g.setLineDash([2, 5]);
+            g.beginPath(); g.arc(ptr.x, ptr.y, r, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+            g.strokeStyle = "rgba(255,255,255,0.3)";
+            g.beginPath(); g.moveTo(ptr.x - 6, ptr.y); g.lineTo(ptr.x + 6, ptr.y); g.moveTo(ptr.x, ptr.y - 6); g.lineTo(ptr.x, ptr.y + 6); g.stroke();
+            g.font = `10.5px ${MONO}`; g.fillStyle = "rgba(140,136,150,0.8)"; g.textAlign = "left";
+            g.fillText(`x ${((ptr.x - cx) / S).toFixed(2)}  y ${(-(ptr.y - cy) / S).toFixed(2)}`, ptr.x + r + 8, ptr.y - r * 0.5);
+          }
+          // pulses
+          bursts = bursts.filter((b) => T - b.t < 1.4);
+          bursts.forEach((b) => {
+            const k = (T - b.t) / 1.4;
+            g.strokeStyle = css(ACC, (1 - k) * 0.6); g.lineWidth = 1.5;
+            g.beginPath(); g.arc(b.x, b.y, 10 + k * S * 1.4, 0, Math.PI * 2); g.stroke();
           });
-
-          /* Central glowing proton core */
-          const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, 52);
-          glow.addColorStop(0, "rgba(236, 106, 136, 0.85)");
-          glow.addColorStop(0.45, "rgba(122, 15, 38, 0.45)");
-          glow.addColorStop(1, "rgba(0, 0, 0, 0)");
-          ctx.fillStyle = glow;
-          ctx.beginPath();
-          ctx.arc(cx, cy, 52, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = "#f3f1ed";
-          ctx.beginPath();
-          ctx.arc(cx, cy, 11, 0, Math.PI * 2);
-          ctx.fill();
-
-          if (coords) {
-            const theta = (t % (Math.PI * 2)).toFixed(2);
-            coords.textContent = `r = ${(1 + Math.hypot(pointerX, pointerY) * 0.08).toFixed(3)} · θ = ${theta} rad`;
-          }
+          if (!reducedMotion) dither.style.transform = `translate3d(${(-tx(ptr) * 10).toFixed(1)}px, ${(-ty(ptr) * 8).toFixed(1)}px, 0)`;
         };
+        const tx = (p) => (p.on ? p.nx : 0), ty = (p) => (p.on ? p.ny : 0);
 
-        const tick = () => {
-          drawOrbital();
-          if (!reducedMotion) {
-            t += 0.016;
-            requestAnimationFrame(tick);
-          }
-        };
-        tick();
+        const loop = onScreenLoop(hero, (dt) => step(reducedMotion ? 0 : dt));
+        if (reducedMotion) { T = 3; for (let i = 0; i < N; i++) swAt[i] = 0; }
+        prev = -1; mode = 0; modeAt = 0;
+        const fontsReady = document.fonts && document.fonts.load
+          ? Promise.race([Promise.all([document.fonts.load(`500 28px ${MONO}`), document.fonts.load(`italic 64px ${SERIF}`)]), new Promise((r) => setTimeout(r, 1500))])
+          : Promise.resolve();
+        fontsReady.then(() => {
+          buildSheets();
+          ready = true;
+          if (reducedMotion) modeAt = T - 2;
+          loop.kick();
+        });
       }
 
       /* 6-Instrument Tab Switcher */
+      const stageWin = document.getElementById("stage-window");
       const tabs = [...document.querySelectorAll("[data-stage-tab]")];
       const panes = [...document.querySelectorAll("[data-stage-pane]")];
-      tabs.forEach((tab) => {
-        tab.addEventListener("click", () => {
-          const id = tab.getAttribute("data-stage-tab");
-          tabs.forEach((t) => {
-            const on = t === tab;
-            t.classList.toggle("on", on);
-            t.setAttribute("aria-selected", String(on));
-          });
-          panes.forEach((p) => {
-            p.classList.toggle("on", p.getAttribute("data-stage-pane") === id);
-          });
+      const onShow = {};
+      let currentPane = "codex";
+      const showPane = (id) => {
+        currentPane = id;
+        tabs.forEach((t) => {
+          const on = t.getAttribute("data-stage-tab") === id;
+          t.classList.toggle("on", on);
+          t.setAttribute("aria-selected", String(on));
         });
-      });
+        panes.forEach((p) => p.classList.toggle("on", p.getAttribute("data-stage-pane") === id));
+        onShow[id]?.();
+      };
+      tabs.forEach((tab) => tab.addEventListener("click", () => showPane(tab.getAttribute("data-stage-tab"))));
+      let benchVisible = false;
+      if (stageWin && "IntersectionObserver" in window) {
+        new IntersectionObserver((es) => {
+          benchVisible = es[es.length - 1].isIntersecting;
+          if (benchVisible) onShow[currentPane]?.();
+        }, { threshold: 0.25 }).observe(stageWin);
+      }
+      const svgText = (x, y, s, fill = "#8c8896", anchor = "start", size = 10.5) =>
+        `<text x="${x}" y="${y}" fill="${fill}" text-anchor="${anchor}" font-family="JetBrains Mono, ui-monospace, monospace" font-size="${size}">${s}</text>`;
 
       /* 1. Codex + Code Visualizer demo */
       const vizSource = [
@@ -1415,39 +2232,22 @@ bore center d = 18.0mm</div>
         "}",
       ];
       const vizStates = [
-        {
-          line: 1,
-          note: "<strong>prev = NULL</strong>, <strong>cur = 0x104</strong> — cursor starts at list head.",
-          links: ["cur → 0x104", "0x104 (10) → 0x108 (20) → NULL"],
-          reversed: false,
-        },
-        {
-          line: 3,
-          note: "Save forward link: <strong>next = 0x108</strong> before mutating <code>cur->next</code>.",
-          links: ["prev = NULL", "cur = 0x104", "next = 0x108"],
-          reversed: false,
-        },
-        {
-          line: 4,
-          note: "Pointer flip: <strong>0x104->next = NULL</strong>; <code>prev</code> advances to <code>0x104</code>.",
-          links: ["NULL ← 0x104 (10)", "next = 0x108 (20)"],
-          reversed: true,
-        },
-        {
-          line: 5,
-          note: "Cursor advance: <strong>cur = 0x108</strong> for iteration 2.",
-          links: ["NULL ← 0x104", "cur = 0x108 (20)"],
-          reversed: true,
-        },
-        {
-          line: 7,
-          note: "Loop terminates cleanly: <strong>return prev (0x108)</strong> — 0 leaked bytes.",
-          links: ["prev → 0x108 (20) → 0x104 (10) → NULL"],
-          reversed: true,
-        },
+        { line: 1, note: "<strong>prev = NULL</strong>, <strong>cur = 0x104</strong> — cursor starts at list head.", cur: 0, prev: -1, next: -1, flipped: 0 },
+        { line: 3, note: "Save forward link: <strong>next = 0x108</strong> before mutating <code>cur->next</code>.", cur: 0, prev: -1, next: 1, flipped: 0 },
+        { line: 4, note: "Pointer flip: <strong>0x104->next = NULL</strong>; <code>prev</code> advances to <code>0x104</code>.", cur: 0, prev: 0, next: 1, flipped: 1 },
+        { line: 5, note: "Cursor advance: <strong>cur = 0x108</strong> for iteration 2.", cur: 1, prev: 0, next: -1, flipped: 1 },
+        { line: 7, note: "Loop terminates cleanly: <strong>return prev (0x108)</strong> — 0 leaked bytes.", cur: -1, prev: 1, next: -1, flipped: 2 },
       ];
-
+      const vizFrames = [
+        { prev: "NULL", cur: "0x104", next: "—", changed: ["prev", "cur"] },
+        { prev: "NULL", cur: "0x104", next: "0x108", changed: ["next"] },
+        { prev: "0x104", cur: "0x104", next: "0x108", changed: ["prev"] },
+        { prev: "0x104", cur: "0x108", next: "0x108", changed: ["cur"] },
+        { prev: "0x108", cur: "NULL", next: "NULL", changed: ["prev", "cur", "next"] },
+      ];
+      let vizIdx = 0, vizTouched = false;
       const renderViz = (idx) => {
+        vizIdx = idx;
         const st = vizStates[idx] || vizStates[0];
         const codeEl = document.getElementById("viz-code");
         if (codeEl) {
@@ -1457,23 +2257,39 @@ bore center d = 18.0mm</div>
         }
         const narr = document.getElementById("viz-narration");
         if (narr) narr.innerHTML = st.note;
+        const frame = document.getElementById("viz-frame");
+        const fr = vizFrames[idx] || vizFrames[0];
+        if (frame) {
+          frame.innerHTML = `<tr><th>stack · reverse()</th><th>Node *</th></tr>` + ["prev", "cur", "next"].map((k) =>
+            `<tr class="${fr.changed.includes(k) ? "is-on" : ""}"><td>${k}</td><td class="q">${fr[k]}</td></tr>`).join("");
+        }
         const lbl = document.getElementById("viz-step-label");
         if (lbl) lbl.textContent = `step ${idx + 1} / ${vizStates.length}`;
-
         const svg = document.getElementById("viz-heap-svg");
         if (svg) {
-          const arrow = st.reversed
-            ? `<path d="M165 75 L130 75" stroke="#ec6a88" stroke-width="2" marker-end="url(#arr)"/>`
-            : `<path d="M130 75 L165 75" stroke="#34d399" stroke-width="2"/>`;
+          // two nodes; pointers drawn as arrows; flipped links point back toward NULL
+          const nodes = [{ x: 70, addr: "0x104", val: 10 }, { x: 230, addr: "0x108", val: 20 }];
+          const tag = (i, label, color, dy) => i < 0 ? "" :
+            `<path d="M${nodes[i].x + 53} ${dy < 0 ? 40 : 122} v${dy < 0 ? 10 : -10}" stroke="${color}" stroke-width="1.4" marker-end="url(#arr-${color.slice(1)})"/>` +
+            svgText(nodes[i].x + 53, dy < 0 ? 32 : 136, label, color, "middle");
+          const link = (from, to, color) => {
+            const x1 = from === -1 ? 34 : nodes[from].x + (to > from ? 106 : 0), x2 = to === -1 ? 34 : nodes[to].x + (to > from ? 0 : 106);
+            return `<path d="M${x1} 80 L${x2 + (x2 > x1 ? -4 : 4)} 80" stroke="${color}" stroke-width="1.6" marker-end="url(#arr-${color.slice(1)})"/>`;
+          };
+          const links = [];
+          // 0x104 -> 0x108 until flipped; then 0x104 -> NULL; after the second flip 0x108 -> 0x104
+          links.push(st.flipped >= 1 ? link(0, -1, "#ec6a88") : link(0, 1, "#34d399"));
+          links.push(st.flipped >= 2 ? `<path d="M${nodes[1].x} 92 C ${nodes[1].x - 30} 112, ${nodes[0].x + 136} 112, ${nodes[0].x + 106} 92" fill="none" stroke="#ec6a88" stroke-width="1.6" marker-end="url(#arr-ec6a88)"/>` : svgText(nodes[1].x + 120, 84, "→ NULL", "#5e5a68"));
           svg.innerHTML = `
-            <rect x="24" y="48" width="106" height="54" rx="8" fill="#15151e" stroke="#ec6a88" stroke-width="1.4"/>
-            <text x="36" y="70" fill="#ec6a88" font-family="JetBrains Mono" font-size="11">0x104</text>
-            <text x="36" y="89" fill="#f3f1ed" font-family="JetBrains Mono" font-size="12">val: 10</text>
-            ${arrow}
-            <rect x="165" y="48" width="106" height="54" rx="8" fill="#15151e" stroke="${st.reversed ? "#e2a07f" : "rgba(255,255,255,0.22)"}" stroke-width="1.4"/>
-            <text x="177" y="70" fill="#e2a07f" font-family="JetBrains Mono" font-size="11">0x108</text>
-            <text x="177" y="89" fill="#f3f1ed" font-family="JetBrains Mono" font-size="12">val: 20</text>
-            <text x="296" y="79" fill="#8c8896" font-family="JetBrains Mono" font-size="11">${st.links[0]}</text>
+            <defs>${["ec6a88", "34d399", "e2a07f", "f3f1ed"].map((c) => `<marker id="arr-${c}" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" fill="#${c}"/></marker>`).join("")}</defs>
+            ${svgText(4, 84, "NULL", "#5e5a68")}
+            ${nodes.map((n, i) => `<g class="heap-node${st.cur === i ? " is-cur" : ""}">
+              <rect x="${n.x}" y="56" width="106" height="48" rx="8" fill="#15151e" stroke="${st.cur === i ? "#ec6a88" : st.prev === i ? "#e2a07f" : "rgba(255,255,255,0.22)"}" stroke-width="1.4"/>
+              ${svgText(n.x + 12, 75, n.addr, i ? "#e2a07f" : "#ec6a88", "start", 11)}
+              ${svgText(n.x + 12, 94, `val: ${n.val}`, "#f3f1ed", "start", 12)}
+            </g>`).join("")}
+            ${links.join("")}
+            ${tag(st.cur, "cur", "#ec6a88", -1)}${tag(st.prev, "prev", "#e2a07f", 1)}${tag(st.next, "next", "#f3f1ed", st.prev === st.next ? -1 : (st.cur === st.next ? 1 : -1))}
           `;
         }
         document.querySelectorAll("[data-viz-step]").forEach((b) =>
@@ -1481,36 +2297,92 @@ bore center d = 18.0mm</div>
         );
       };
       document.querySelectorAll("[data-viz-step]").forEach((btn) =>
-        btn.addEventListener("click", () => renderViz(Number(btn.getAttribute("data-viz-step"))))
+        btn.addEventListener("click", () => { vizTouched = true; renderViz(Number(btn.getAttribute("data-viz-step"))); })
       );
       renderViz(0);
+      // walk the steps on its own until someone takes the scrubber
+      if (!reducedMotion) {
+        setInterval(() => {
+          if (vizTouched || !benchVisible || currentPane !== "codex" || document.hidden) return;
+          renderViz((vizIdx + 1) % vizStates.length);
+        }, 2400);
+      }
 
-      /* 2. Data + Colab TPU cell demo */
-      let epoch = 1;
+      /* 2. Data + Colab TPU cell demo: Run streams the epochs in */
       const lossPts = [0.412, 0.295, 0.218, 0.164, 0.119, 0.088];
+      const accPts = [0.61, 0.72, 0.8, 0.86, 0.9, 0.93];
+      let colabShown = 1, colabRunning = false, colabAuto = false;
       const renderColabChart = (count) => {
         const svg = document.getElementById("colab-chart-svg");
         if (!svg) return;
-        const pts = lossPts.slice(0, count);
-        const path = pts.map((v, i) => `${34 + i * 70},${128 - (0.45 - v) * 230}`).join(" ");
-        const dots = pts.map((v, i) => `<circle cx="${34 + i * 70}" cy="${128 - (0.45 - v) * 230}" r="4" fill="#ec6a88"/>`).join("");
-        svg.innerHTML = `
-          <polyline fill="none" stroke="#ec6a88" stroke-width="2.2" points="${path}"/>
-          ${dots}
-        `;
+        const B = 192, S = 150;
+        const X = (i) => 52 + i * 68, YL = (v) => B - (v / 0.45) * S, YA = (v) => B - v * S;
+        const grid = [0, 0.25, 0.5, 0.75, 1].map((g) => `<line x1="44" x2="402" y1="${B - g * S}" y2="${B - g * S}" stroke="rgba(255,255,255,0.05)"/>`).join("");
+        const xs = lossPts.map((_, i) => svgText(X(i), B + 20, `e${i + 1}`, "#5e5a68", "middle", 9.5)).join("");
+        const line = (vals, Y, color, cls) => {
+          const pts = vals.slice(0, count).map((v, i) => [X(i), Y(v)]);
+          if (!pts.length) return "";
+          const d = pts.map((p, i) => `${i ? "L" : "M"}${p[0]} ${p[1]}`).join(" ");
+          const area = `${d} L${pts[pts.length - 1][0]} ${B} L${pts[0][0]} ${B} Z`;
+          return `<path d="${area}" fill="${color}" opacity="0.07"/>
+            <path class="${cls}" d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>
+            ${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === pts.length - 1 ? 4 : 2.6}" fill="${color}"/>`).join("")}`;
+        };
+        svg.innerHTML = `${grid}${xs}
+          ${line(accPts, YA, "#e2a07f", "acc")}${line(lossPts, YL, "#ec6a88", "loss")}
+          ${svgText(52, 20, "● loss", "#ec6a88")}${svgText(118, 20, "● acc", "#e2a07f")}`;
       };
-      renderColabChart(3);
-      document.getElementById("run-colab-cell")?.addEventListener("click", () => {
-        epoch = epoch >= lossPts.length ? 2 : epoch + 1;
+      const runColab = async () => {
+        if (colabRunning) return;
+        colabRunning = true;
         const st = document.getElementById("colab-cell-status");
         const mt = document.getElementById("colab-epoch-metric");
-        if (st) st.textContent = `Executed in 14ms on colab-tpu-v5e`;
-        if (mt) mt.textContent = `epoch 0${epoch} · loss ${lossPts[epoch - 1].toFixed(3)}`;
-        renderColabChart(epoch);
-      });
+        const btn = document.getElementById("run-colab-cell");
+        btn?.classList.add("is-busy");
+        if (st) st.textContent = "Running on colab-tpu-v5e…";
+        const log = document.getElementById("colab-output");
+        if (log) log.textContent = "";
+        for (let e = 1; e <= lossPts.length; e++) {
+          colabShown = e;
+          if (log) {
+            const line = document.createElement("div");
+            line.textContent = `epoch ${e}  loss=${lossPts[e - 1].toFixed(4)}  acc=${(accPts[e - 1] * 100).toFixed(2)}%`;
+            log.append(line);
+          }
+          renderColabChart(e);
+          if (mt) mt.textContent = `epoch 0${e} · loss ${lossPts[e - 1].toFixed(3)} · acc ${Math.round(accPts[e - 1] * 100)}%`;
+          await new Promise((r) => setTimeout(r, reducedMotion ? 0 : 420));
+        }
+        if (st) st.textContent = `${lossPts.length} epochs · done on colab-tpu-v5e`;
+        btn?.classList.remove("is-busy");
+        colabRunning = false;
+      };
+      renderColabChart(colabShown);
+      { const log = document.getElementById("colab-output"); if (log) log.innerHTML = `<div>epoch 1  loss=${lossPts[0].toFixed(4)}  acc=${(accPts[0] * 100).toFixed(2)}%</div>`; }
+      document.getElementById("run-colab-cell")?.addEventListener("click", runColab);
+      onShow.data = () => { if (!colabAuto && benchVisible) { colabAuto = true; setTimeout(runColab, 500); } };
 
-      /* 3. Excel interactive cells */
+      /* 3. Excel interactive cells: bars ease to their new values */
       const sheetVals = [1.4, 0.3, 0.9];
+      const sheetDrawn = [0, 0, 0];
+      let sheetRaf = 0;
+      const drawSheet = () => {
+        const svg = document.getElementById("sheet-chart-svg");
+        if (!svg) return;
+        const base = 196, span = 160;
+        const max = Math.max(2, ...sheetVals) * 1.12;
+        const avg = sheetVals.reduce((a, b) => a + b, 0) / 3;
+        const ay = base - (avg / max) * span;
+        const grid = [0.25, 0.5, 0.75, 1].map((g) => `<line x1="40" x2="400" y1="${base - g * span}" y2="${base - g * span}" stroke="rgba(255,255,255,0.05)"/>
+          ${svgText(34, base - g * span + 3, (max * g).toFixed(1), "#5e5a68", "end", 9.5)}`).join("");
+        svg.innerHTML = grid + `<line x1="40" x2="400" y1="${base}" y2="${base}" stroke="rgba(255,255,255,0.12)"/>` + sheetDrawn.map((v, i) => {
+          const h = (v / max) * span;
+          return `<rect x="${66 + i * 112}" y="${base - h}" width="64" height="${h}" rx="6" fill="${i === 1 ? "#34d399" : "#ec6a88"}" opacity="0.88"/>
+            ${h > 24 ? svgText(98 + i * 112, base - h + 16, v.toFixed(1), "#09090d", "middle", 11) : svgText(98 + i * 112, base - h - 6, v.toFixed(1), "#f3f1ed", "middle", 11)}
+            ${svgText(98 + i * 112, base + 17, `B${i + 1}`, "#8c8896", "middle", 11)}`;
+        }).join("") + `<line x1="40" x2="400" y1="${ay}" y2="${ay}" stroke="#e2a07f" stroke-dasharray="5 4" opacity="0.8"/>
+          ${svgText(398, ay - 6, `avg ${avg.toFixed(2)}`, "#e2a07f", "end")}`;
+      };
       const renderSheet = () => {
         const sum = sheetVals.reduce((a, b) => a + b, 0);
         const sumEl = document.getElementById("sheet-sum");
@@ -1518,82 +2390,156 @@ bore center d = 18.0mm</div>
         if (sumEl) sumEl.textContent = sum.toFixed(1);
         if (avgEl) avgEl.textContent = `avg = ${(sum / 3).toFixed(2)} ms`;
         document.querySelectorAll("[data-sheet-idx]").forEach((btn) => {
-          const i = Number(btn.getAttribute("data-sheet-idx"));
-          btn.textContent = sheetVals[i].toFixed(1);
+          btn.textContent = sheetVals[Number(btn.getAttribute("data-sheet-idx"))].toFixed(1);
         });
-        const svg = document.getElementById("sheet-chart-svg");
-        if (svg) {
-          const max = Math.max(2, ...sheetVals);
-          svg.innerHTML = sheetVals.map((v, i) => {
-            const h = (v / max) * 96;
-            return `<rect x="${42 + i * 116}" y="${124 - h}" width="64" height="${h}" rx="6" fill="${i === 1 ? "#34d399" : "#ec6a88"}" opacity="0.88"/>
-              <text x="${74 + i * 116}" y="140" text-anchor="middle" fill="#8c8896" font-family="JetBrains Mono" font-size="11">B${i + 1}</text>`;
-          }).join("");
-        }
+        if (reducedMotion) { sheetVals.forEach((v, i) => (sheetDrawn[i] = v)); drawSheet(); return; }
+        const step = () => {
+          let moving = false;
+          sheetVals.forEach((v, i) => {
+            const d = v - sheetDrawn[i];
+            if (Math.abs(d) > 0.005) { sheetDrawn[i] += d * 0.16; moving = true; } else sheetDrawn[i] = v;
+          });
+          drawSheet();
+          sheetRaf = moving ? requestAnimationFrame(step) : 0;
+        };
+        if (!sheetRaf) sheetRaf = requestAnimationFrame(step);
       };
       document.querySelectorAll("[data-sheet-idx]").forEach((btn) =>
         btn.addEventListener("click", () => {
           const i = Number(btn.getAttribute("data-sheet-idx"));
           sheetVals[i] = sheetVals[i] >= 3.2 ? 0.3 : Number((sheetVals[i] + 0.5).toFixed(1));
+          btn.classList.remove("is-flash");
+          void btn.offsetWidth;
+          btn.classList.add("is-flash");
           renderSheet();
         })
       );
       renderSheet();
 
-      /* 4. Circuit interactive switches */
-      let sigA = true;
-      let sigB = true;
+      /* 4. Circuit: a NAND gate on a live three-channel scope */
+      let sigA = true, sigB = true, circuitTouched = false;
       const renderCircuit = () => {
         const outHigh = !(sigA && sigB);
         const btnA = document.getElementById("sig-a");
         const btnB = document.getElementById("sig-b");
         const badge = document.getElementById("circuit-out-badge");
         const note = document.getElementById("circuit-readout");
-        const svg = document.getElementById("circuit-svg");
-        if (btnA) {
-          btnA.textContent = `VIN_A = ${sigA ? "1 (3.3V)" : "0 (0.0V)"}`;
-          btnA.classList.toggle("on", sigA);
-        }
-        if (btnB) {
-          btnB.textContent = `VIN_B = ${sigB ? "1 (3.3V)" : "0 (0.0V)"}`;
-          btnB.classList.toggle("on", sigB);
-        }
+        if (btnA) { btnA.textContent = `VIN_A = ${sigA ? "1 (3.3V)" : "0 (0.0V)"}`; btnA.classList.toggle("on", sigA); }
+        if (btnB) { btnB.textContent = `VIN_B = ${sigB ? "1 (3.3V)" : "0 (0.0V)"}`; btnB.classList.toggle("on", sigB); }
         if (badge) {
           badge.textContent = outHigh ? "VOUT = 3.29V (HIGH)" : "VOUT = 0.02V (LOW)";
+          badge.classList.toggle("ok", outHigh);
+        }
+        const tt = document.getElementById("circuit-truth");
+        if (tt) {
+          tt.innerHTML = `<tr><th>A</th><th>B</th><th>Q = !(A·B)</th></tr>` + [[0, 0], [0, 1], [1, 0], [1, 1]].map(([a, b]) =>
+            `<tr class="${a === +sigA && b === +sigB ? "is-on" : ""}"><td>${a}</td><td>${b}</td><td class="q">${a && b ? 0 : 1}</td></tr>`).join("");
         }
         if (note) {
           note.textContent = outHigh
             ? `NAND gate driven with A=${sigA ? 1 : 0}, B=${sigB ? 1 : 0} → pull-up PMOS active → output node holds at 3.29V (HIGH).`
             : "NAND gate driven with A=1, B=1 → pull-down network conducts → output node settles at 0.02V (LOW).";
         }
-        if (svg) {
-          const yLevel = outHigh ? 42 : 112;
-          const color = outHigh ? "#34d399" : "#ec6a88";
-          svg.innerHTML = `
-            <line x1="20" y1="76" x2="400" y2="76" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4"/>
-            <polyline fill="none" stroke="${color}" stroke-width="2.4" points="24,112 110,112 118,${yLevel} 396,${yLevel}"/>
-            <text x="30" y="30" fill="${color}" font-family="JetBrains Mono" font-size="11">CH1 · V(OUT) = ${outHigh ? "3.29V" : "0.02V"}</text>
-          `;
-        }
       };
-      document.getElementById("sig-a")?.addEventListener("click", () => { sigA = !sigA; renderCircuit(); });
-      document.getElementById("sig-b")?.addEventListener("click", () => { sigB = !sigB; renderCircuit(); });
+      document.getElementById("sig-a")?.addEventListener("click", () => { circuitTouched = true; sigA = !sigA; renderCircuit(); });
+      document.getElementById("sig-b")?.addEventListener("click", () => { circuitTouched = true; sigB = !sigB; renderCircuit(); });
       renderCircuit();
+      let scopeLoop = null;
+      const scopeKick = () => scopeLoop?.kick();
+      const scope = document.getElementById("circuit-scope");
+      if (scope instanceof HTMLCanvasElement) {
+        const box = scope.parentElement;
+        const SAMPLES = 260;
+        const hist = Array.from({ length: SAMPLES }, () => [1, 1, 0]);
+        let out = 0.02, acc = 0, autoT = 0, autoIdx = 3;
+        const pattern = [[false, false], [false, true], [true, false], [true, true]];
+        const drawScope = (dt) => {
+          if (currentPane !== "circuit") return;
+          const { ctx, w, h } = fitCanvas(scope, scope);
+          // advance the trace: ~90 samples a second, output follows with a short RC slew
+          acc += dt * 90;
+          while (acc >= 1) {
+            acc -= 1;
+            const target = sigA && sigB ? 0.02 : 3.29;
+            out += (target - out) * 0.35;
+            hist.push([sigA ? 1 : 0, sigB ? 1 : 0, out / 3.3]);
+            hist.shift();
+          }
+          if (!circuitTouched && currentPane === "circuit") {
+            autoT += dt;
+            if (autoT > 1.6) { autoT = 0; autoIdx = (autoIdx + 1) % 4; [sigA, sigB] = pattern[autoIdx]; renderCircuit(); }
+          }
+          ctx.clearRect(0, 0, w, h);
+          const L = 46, Rt = w - 14, top = 14, lane = (h - top - 12) / 3;
+          ctx.strokeStyle = "rgba(255,255,255,0.045)";
+          ctx.lineWidth = 1;
+          for (let gx = 0; gx <= 10; gx++) { const x = L + ((Rt - L) * gx) / 10; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, h - 12); ctx.stroke(); }
+          const chans = [["A", "#8c8896"], ["B", "#8c8896"], ["OUT", "#34d399"]];
+          ctx.font = "10.5px JetBrains Mono, ui-monospace, monospace";
+          chans.forEach(([name, color], c) => {
+            const y0 = top + lane * c + lane * 0.82, amp = lane * 0.58;
+            ctx.fillStyle = "#5e5a68";
+            ctx.fillText(name, 10, y0 - amp * 0.35);
+            ctx.strokeStyle = "rgba(255,255,255,0.06)";
+            ctx.setLineDash([3, 4]);
+            ctx.beginPath(); ctx.moveTo(L, y0); ctx.lineTo(Rt, y0); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.strokeStyle = c === 2 ? (out > 1.6 ? "#34d399" : "#ec6a88") : color;
+            ctx.lineWidth = c === 2 ? 2 : 1.5;
+            ctx.beginPath();
+            hist.forEach((s, i) => {
+              const x = L + ((Rt - L) * i) / (SAMPLES - 1), y = y0 - s[c] * amp;
+              if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+            });
+            ctx.stroke();
+          });
+          ctx.fillStyle = out > 1.6 ? "#34d399" : "#ec6a88";
+          ctx.textAlign = "right";
+          ctx.fillText(`V(OUT) = ${out.toFixed(2)}V`, Rt, top + 2);
+          ctx.textAlign = "left";
+        };
+        scopeLoop = onScreenLoop(scope, (dt) => drawScope(dt));
+      }
 
-      /* 5. Logic interactive K-Map */
+      /* 5. Logic: a real minimizer for f(A,B,C), groups shown on the map */
       const kmapLabels = ["000", "001", "011", "010", "100", "101", "111", "110"];
-      const kmapTerms = ["A'B'C'", "A'B'C", "A'BC", "A'BC'", "AB'C'", "AB'C", "ABC", "ABC'"];
       const kmapVals = [0, 0, 1, 1, 1, 0, 0, 1];
+      const groupColors = ["#ec6a88", "#e2a07f", "#34d399", "#38bdf8", "#c084fc", "#fbbf24"];
+      // a cube is [mask, value] over bits A=4, B=2, C=1; it covers m when (m & mask) === value
+      const minimize = (ones) => {
+        const cubes = [];
+        for (let mask = 0; mask < 8; mask++)
+          for (let value = 0; value < 8; value++) {
+            if ((value & ~mask) !== 0) continue;
+            const cov = [];
+            for (let m = 0; m < 8; m++) if ((m & mask) === value) cov.push(m);
+            if (cov.every((m) => ones.includes(m))) cubes.push({ mask, value, cov });
+          }
+        const primes = cubes.filter((c) => !cubes.some((d) => d !== c && d.cov.length > c.cov.length && c.cov.every((m) => d.cov.includes(m))));
+        let best = null;
+        for (let pick = 1; pick < 1 << primes.length; pick++) {
+          const set = primes.filter((_, i) => pick & (1 << i));
+          if (!ones.every((m) => set.some((c) => c.cov.includes(m)))) continue;
+          const lits = set.reduce((n, c) => n + [4, 2, 1].filter((b) => c.mask & b).length, 0);
+          if (!best || set.length < best.set.length || (set.length === best.set.length && lits < best.lits)) best = { set, lits };
+        }
+        return best ? best.set : [];
+      };
+      const termOf = (c) => c.mask === 0 ? "1" : [[4, "A"], [2, "B"], [1, "C"]].filter(([b]) => c.mask & b).map(([b, n]) => n + (c.value & b ? "" : "'")).join("");
       const renderKmap = () => {
         const grid = document.getElementById("kmap-grid");
         const expr = document.getElementById("kmap-expr");
+        const ones = kmapVals.flatMap((v, i) => (v ? [parseInt(kmapLabels[i], 2)] : []));
+        const groups = minimize(ones);
         if (grid) {
-          grid.innerHTML = kmapVals.map((v, i) => `
-            <button class="kmap-cell${v ? " one" : ""}" type="button" data-kmap-idx="${i}">
-              <span>${v}</span>
-              <small>${kmapLabels[i]}</small>
-            </button>
-          `).join("");
+          const head = `<span class="kmap-head">A\\BC</span>` + ["00", "01", "11", "10"].map((c) => `<span class="kmap-head">${c}</span>`).join("");
+          grid.innerHTML = head + kmapVals.map((v, i) => {
+            const m = parseInt(kmapLabels[i], 2);
+            const dots = groups.map((g, k) => (g.cov.includes(m) ? `<i style="background:${groupColors[k % groupColors.length]}" data-g="${k}"></i>` : "")).join("");
+            return `${i % 4 === 0 ? `<span class="kmap-head">${i ? 1 : 0}</span>` : ""}<button class="kmap-cell${v ? " one" : ""}" type="button" data-kmap-idx="${i}" data-m="${m}">
+              <span>${v}</span><small>${kmapLabels[i]}</small><b class="kmap-dots">${dots}</b>
+            </button>`;
+          }).join("");
           grid.querySelectorAll("[data-kmap-idx]").forEach((btn) =>
             btn.addEventListener("click", () => {
               const i = Number(btn.getAttribute("data-kmap-idx"));
@@ -1603,53 +2549,180 @@ bore center d = 18.0mm</div>
           );
         }
         if (expr) {
-          const active = kmapTerms.filter((_, i) => kmapVals[i] === 1);
-          expr.textContent = active.length ? `f(A,B,C) = ${active.slice(0, 4).join(" + ")}${active.length > 4 ? " + …" : ""}` : "f(A,B,C) = 0";
+          expr.innerHTML = `f(A,B,C) = ${groups.length ? groups.map((g, k) => `<span class="kmap-term" data-g="${k}" style="color:${groupColors[k % groupColors.length]}">${termOf(g)}</span>`).join(" + ") : "0"}`;
+          expr.querySelectorAll(".kmap-term").forEach((term) => {
+            const k = term.getAttribute("data-g");
+            const g = groups[Number(k)];
+            const mark = (on) => document.querySelectorAll("#kmap-grid [data-m], #kmap-truth [data-m]").forEach((c) => c.classList.toggle(c.closest("table") ? "is-on" : "is-hl", on && g.cov.includes(Number(c.getAttribute("data-m")))));
+            term.addEventListener("pointerenter", () => mark(true));
+            term.addEventListener("pointerleave", () => mark(false));
+          });
         }
+        const truth = document.getElementById("kmap-truth");
+        if (truth) {
+          const row = (m) => `<tr data-m="${m}"><td>${m >> 2}</td><td>${(m >> 1) & 1}</td><td>${m & 1}</td><td class="q">${ones.includes(m) ? 1 : 0}</td></tr>`;
+          const ms = [0, 1, 2, 3, 4, 5, 6, 7];
+          truth.innerHTML = `<tr><th>ABC</th>${ms.map((m) => `<th data-m="${m}">${m.toString(2).padStart(3, "0")}</th>`).join("")}</tr>` +
+            `<tr><th>f</th>${ms.map((m) => `<td class="q${ones.includes(m) ? " one" : ""}" data-m="${m}">${ones.includes(m) ? 1 : 0}</td>`).join("")}</tr>`;
+        }
+        const kp = document.getElementById("kmap-props");
+        if (kp) {
+          const lits = groups.reduce((n, g) => n + [4, 2, 1].filter((b) => g.mask & b).length, 0);
+          const ands = groups.filter((g) => [4, 2, 1].filter((b) => g.mask & b).length > 1).length;
+          const nots = new Set(groups.flatMap((g) => [4, 2, 1].filter((b) => g.mask & b && !(g.value & b)))).size;
+          const gates = [ands && `AND ×${ands}`, groups.length > 1 && "OR ×1", nots && `NOT ×${nots}`].filter(Boolean).join(" · ") || "none";
+          kp.innerHTML = `<dt>Minterms</dt><dd>${ones.length ? `Σm(${ones.sort((x, y) => x - y).join(", ")})` : "—"}</dd><dt>Literals</dt><dd>${lits}</dd><dt>Circuit gates</dt><dd>${gates}</dd>`;
+        }
+        const cnt = document.getElementById("kmap-count");
+        if (cnt) cnt.textContent = `${ones.length} minterm${ones.length === 1 ? "" : "s"} → ${groups.length} term${groups.length === 1 ? "" : "s"}`;
       };
       renderKmap();
 
-      /* 6. CAD projection selector */
-      const cadProj = {
-        iso: {
-          label: "ISO · Ø18.00 mm",
-          markup: `<polygon points="145,42 290,42 325,86 180,86" fill="rgba(236,106,136,0.12)" stroke="#ec6a88" stroke-width="1.6"/>
-            <polygon points="145,42 180,86 180,118 145,74" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.45)" stroke-width="1.3"/>
-            <polygon points="180,86 325,86 325,118 180,118" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.6)" stroke-width="1.3"/>
-            <ellipse cx="235" cy="64" rx="22" ry="11" fill="#09090d" stroke="#e2a07f" stroke-width="1.5"/>`,
-        },
-        front: {
-          label: "FRONT · H 12.00 mm",
-          markup: `<rect x="115" y="58" width="190" height="44" rx="4" fill="rgba(236,106,136,0.10)" stroke="#ec6a88" stroke-width="1.6"/>
-            <line x1="184" y1="58" x2="184" y2="102" stroke="#e2a07f" stroke-dasharray="4 3"/>
-            <line x1="236" y1="58" x2="236" y2="102" stroke="#e2a07f" stroke-dasharray="4 3"/>`,
-        },
-        top: {
-          label: "TOP · 64.00 × 42.00 mm",
-          markup: `<rect x="120" y="34" width="180" height="84" rx="14" fill="rgba(236,106,136,0.10)" stroke="#ec6a88" stroke-width="1.6"/>
-            <circle cx="210" cy="76" r="22" fill="#09090d" stroke="#e2a07f" stroke-width="1.6"/>`,
-        },
-        section: {
-          label: "SECTION A-A · Bore Cut",
-          markup: `<polygon points="115,54 184,54 184,100 115,100" fill="rgba(236,106,136,0.16)" stroke="#ec6a88" stroke-width="1.6"/>
-            <polygon points="236,54 305,54 305,100 236,100" fill="rgba(236,106,136,0.16)" stroke="#ec6a88" stroke-width="1.6"/>
-            <line x1="210" y1="36" x2="210" y2="116" stroke="#34d399" stroke-dasharray="6 3"/>`,
-        },
+      /* 6. CAD: the bracket as a 3D wireframe; drag to orbit, views ease the camera */
+      const cadCanvas = document.getElementById("cad-canvas");
+      const cadViews = {
+        iso: { yaw: -0.72, pitch: 0.55, label: "ISO · Ø18.00 mm" },
+        front: { yaw: 0, pitch: 0.0001, label: "FRONT · H 12.00 mm" },
+        top: { yaw: 0, pitch: Math.PI / 2 - 0.0001, label: "TOP · 64.00 × 42.00 mm" },
+        section: { yaw: -0.72, pitch: 0.42, label: "SECTION A-A · Bore Cut" },
       };
+      let cadView = "iso";
+      const cadCam = { yaw: cadViews.iso.yaw, pitch: cadViews.iso.pitch, cut: 0 };
       const renderCad = (view) => {
-        const spec = cadProj[view] || cadProj.iso;
-        const svg = document.getElementById("cad-svg");
+        cadView = view;
         const lbl = document.getElementById("cad-view-label");
-        if (svg) svg.innerHTML = spec.markup;
-        if (lbl) lbl.textContent = spec.label;
-        document.querySelectorAll("[data-cad-view]").forEach((b) =>
-          b.classList.toggle("on", b.getAttribute("data-cad-view") === view)
-        );
+        if (lbl) lbl.textContent = cadViews[view].label;
+        document.querySelectorAll("[data-cad-view]").forEach((b) => b.classList.toggle("on", b.getAttribute("data-cad-view") === view));
+        cadLoop?.kick();
       };
-      document.querySelectorAll("[data-cad-view]").forEach((btn) =>
-        btn.addEventListener("click", () => renderCad(btn.getAttribute("data-cad-view")))
-      );
+      document.querySelectorAll("[data-cad-view]").forEach((btn) => btn.addEventListener("click", () => renderCad(btn.getAttribute("data-cad-view"))));
+      let cadLoop = null;
+      if (cadCanvas instanceof HTMLCanvasElement) {
+        // geometry in mm: a 64 × 42 plate, 6 mm fillets, 12 mm thick, Ø18 bore through the middle
+        const W = 32, Dp = 21, F = 6, H = 12, BR = 9;
+        const outline = [];
+        [[W - F, Dp - F, 0], [-(W - F), Dp - F, Math.PI / 2], [-(W - F), -(Dp - F), Math.PI], [W - F, -(Dp - F), Math.PI * 1.5]].forEach(([cx, cz, a0]) => {
+          for (let i = 0; i <= 8; i++) { const a = a0 + (i / 8) * (Math.PI / 2); outline.push([cx + Math.cos(a) * F, cz + Math.sin(a) * F]); }
+        });
+        outline.push(outline[0]);
+        const bore = Array.from({ length: 49 }, (_, i) => { const a = (i / 48) * Math.PI * 2; return [Math.cos(a) * BR, Math.sin(a) * BR]; });
+        let drag = null, idle = 0;
+        cadCanvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, yaw: cadCam.yaw, pitch: cadCam.pitch }; cadCanvas.setPointerCapture(e.pointerId); cadLoop.kick(); });
+        cadCanvas.addEventListener("pointermove", (e) => {
+          if (!drag) return;
+          cadCam.yaw = drag.yaw + (e.clientX - drag.x) * 0.01;
+          cadCam.pitch = Math.max(-0.2, Math.min(Math.PI / 2 - 0.0001, drag.pitch + (e.clientY - drag.y) * 0.008));
+          idle = 0;
+          cadLoop.kick();
+        });
+        const end = () => { drag = null; idle = 0; };
+        cadCanvas.addEventListener("pointerup", end);
+        cadCanvas.addEventListener("pointercancel", end);
+        const drawCad = (dt) => {
+          if (currentPane !== "cad") return;
+          const { ctx, w, h } = fitCanvas(cadCanvas, cadCanvas);
+          const v = cadViews[cadView];
+          idle += dt;
+          if (!drag) {
+            if (idle < 2.5 || cadView !== "iso") {
+              let dy = v.yaw - cadCam.yaw;
+              dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+              cadCam.yaw += dy * Math.min(1, dt * 5);
+              cadCam.pitch += (v.pitch - cadCam.pitch) * Math.min(1, dt * 5);
+            } else cadCam.yaw += dt * 0.25; // idle in iso: turn slowly
+          }
+          cadCam.cut += ((cadView === "section" ? 1 : 0) - cadCam.cut) * Math.min(1, dt * 5);
+          const cyw = Math.cos(cadCam.yaw), syw = Math.sin(cadCam.yaw), cp = Math.cos(cadCam.pitch), sp = Math.sin(cadCam.pitch);
+          const s = Math.min(w / 92, h / 70);
+          const ox = w / 2, oy = h / 2 + 4;
+          const P = (x, y, z) => {
+            const x1 = x * cyw - z * syw, z1 = x * syw + z * cyw;
+            const y1 = (y - H / 2) * cp - z1 * sp, z2 = (y - H / 2) * sp + z1 * cp;
+            return [ox + x1 * s, oy - y1 * s, z2];
+          };
+          ctx.clearRect(0, 0, w, h);
+          // ground grid
+          ctx.lineWidth = 1;
+          for (let g = -50; g <= 50; g += 10) {
+            ctx.strokeStyle = g === 0 ? "rgba(255,255,255,0.09)" : "rgba(255,255,255,0.035)";
+            let a = P(g, 0, -40), b = P(g, 0, 40); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+            if (Math.abs(g) <= 40) { a = P(-50, 0, g); b = P(50, 0, g); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+          }
+          const cutZ = 40 - cadCam.cut * 40; // the cut sweeps in from the front
+          const keep = (z) => z <= cutZ;
+          const poly = (pts, y, color, width, fill) => {
+            const pr = pts.map(([x, z]) => [...P(x, y, z), z]);
+            if (fill) {
+              ctx.fillStyle = fill;
+              ctx.beginPath(); pr.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.fill();
+            }
+            ctx.strokeStyle = color; ctx.lineWidth = width;
+            ctx.beginPath();
+            let pen = false;
+            pr.forEach((p) => { if (keep(p[3])) { pen ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); pen = true; } else pen = false; });
+            ctx.stroke();
+          };
+          const cutOutline = outline.filter(([, z]) => keep(z));
+          const cutBore = bore.filter(([, z]) => keep(z));
+          poly(cadCam.cut > 0.02 ? cutOutline : outline, 0, "rgba(255,255,255,0.35)", 1.1);
+          poly(cadCam.cut > 0.02 ? cutBore : bore, 0, "rgba(226,160,127,0.35)", 1);
+          // vertical edges at the fillet tangents and the bore silhouette
+          ctx.strokeStyle = "rgba(255,255,255,0.4)"; ctx.lineWidth = 1.1;
+          outline.forEach(([x, z], i) => {
+            if (i % 9 !== 0 && i % 9 !== 8) return;
+            if (!keep(z)) return;
+            const a = P(x, 0, z), b = P(x, H, z); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+          });
+          [0, Math.PI].forEach((off) => {
+            const a = cadCam.yaw + off;
+            const x = Math.cos(a) * BR, z = -Math.sin(a) * BR;
+            if (!keep(z)) return;
+            const p = P(x, 0, z), q = P(x, H, z);
+            ctx.strokeStyle = "rgba(226,160,127,0.45)"; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+          });
+          poly(cadCam.cut > 0.02 ? cutOutline : outline, H, "#ec6a88", 1.6, cadCam.cut > 0.02 ? null : "rgba(236,106,136,0.08)");
+          poly(cadCam.cut > 0.02 ? cutBore : bore, H, "#e2a07f", 1.5, cadCam.cut > 0.02 ? null : "rgba(9,9,13,0.9)");
+          if (cadCam.cut > 0.02) {
+            // the section face at the cut plane, hatched
+            const spans = cutZ >= Dp ? [] : Math.abs(cutZ) < BR
+              ? [[-W, -Math.sqrt(BR * BR - cutZ * cutZ)], [Math.sqrt(BR * BR - cutZ * cutZ), W]]
+              : [[-W, W]];
+            const faces = spans.map(([x0, x1]) => [P(x0, 0, cutZ), P(x1, 0, cutZ), P(x1, H, cutZ), P(x0, H, cutZ)]);
+            faces.forEach((f) => {
+              ctx.save();
+              ctx.globalAlpha = Math.min(1, cadCam.cut * 1.4);
+              ctx.beginPath(); f.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
+              ctx.fillStyle = "rgba(236,106,136,0.16)"; ctx.fill();
+              ctx.strokeStyle = "#ec6a88"; ctx.lineWidth = 1.4; ctx.stroke();
+              ctx.clip();
+              ctx.strokeStyle = "rgba(236,106,136,0.45)"; ctx.lineWidth = 1;
+              for (let k = -w; k < w; k += 7) { ctx.beginPath(); ctx.moveTo(k, h); ctx.lineTo(k + h, 0); ctx.stroke(); }
+              ctx.restore();
+            });
+          }
+          // axis triad
+          const tri = [[1, 0, 0, "#ec6a88", "X"], [0, 1, 0, "#34d399", "Y"], [0, 0, 1, "#38bdf8", "Z"]];
+          const o = [26, h - 22];
+          ctx.font = "9.5px JetBrains Mono, ui-monospace, monospace";
+          tri.forEach(([x, y, z, c, n]) => {
+            const x1 = x * cyw - z * syw, z1 = x * syw + z * cyw;
+            const y1 = y * cp - z1 * sp;
+            ctx.strokeStyle = c; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(o[0] + x1 * 14, o[1] - y1 * 14); ctx.stroke();
+            ctx.fillStyle = c; ctx.fillText(n, o[0] + x1 * 18 - 3, o[1] - y1 * 18 + 3);
+          });
+        };
+        const props = document.getElementById("cad-props");
+        if (props) {
+          const area = 2 * W * 2 * Dp - 4 * (F * F - (Math.PI * F * F) / 4) - Math.PI * BR * BR;
+          const cm3 = (area * H) / 1000;
+          props.innerHTML = `<dt>Bounding box</dt><dd>${2 * W} × ${2 * Dp} × ${H} mm</dd><dt>Volume</dt><dd>${cm3.toFixed(2)} cm³</dd><dt>Mass · Al 6061</dt><dd>${(cm3 * 2.7).toFixed(1)} g</dd><dt>Viewport</dt><dd>drag to orbit</dd>`;
+        }
+        cadLoop = onScreenLoop(cadCanvas, (dt) => drawCad(dt));
+        onShow.cad = () => cadLoop.kick();
+      }
       renderCad("iso");
+      onShow.circuit = () => document.getElementById("circuit-scope") && scopeKick();
 
       /* Bento live theme switcher preview */
       document.querySelectorAll("[data-bento-theme]").forEach((pill) => {
